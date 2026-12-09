@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { buscarActividades } from '../api/actividades';
 import type { ActividadEncontrada, FiltrosDeBusqueda, GrupoDeActividades, UbicacionDelUsuario } from '../api/tipos';
+import { useSesion } from '../sesion/SesionContexto';
+import { suscribirActualizacionDeActividades } from './actualizacionesActividades';
 import { mensajeDeErrorDeBusqueda } from '../paginas/mensajesExplorar';
 
 interface EstadoResultados {
@@ -38,11 +40,20 @@ export function useActividadesPorGrupo(
   ubicacion: UbicacionDelUsuario | null,
   actualizacion = 0,
 ) {
-  const clave = JSON.stringify({ grupo, filtros, ubicacion, actualizacion });
+  const { sesion } = useSesion();
+  const usuarioId = sesion?.usuario.id;
+  const [revision, setRevision] = useState(0);
+  const revisionCargada = useRef(0);
+  const clave = JSON.stringify({ usuarioId, grupo, filtros, ubicacion, actualizacion });
   const [estado, setEstado] = useState<EstadoResultados>(() => estadoInicial(clave));
   const [intento, setIntento] = useState(0);
   const actual = estado.clave === clave ? estado : estadoInicial(clave);
   const pagina = actual.paginaPedida;
+
+  useEffect(() => {
+    if (!usuarioId) return;
+    return suscribirActualizacionDeActividades(usuarioId, () => setRevision((anterior) => anterior + 1));
+  }, [usuarioId]);
 
   useEffect(() => {
     const consulta = JSON.parse(clave) as {
@@ -50,18 +61,27 @@ export function useActividadesPorGrupo(
       filtros: FiltrosDeBusqueda | null;
       ubicacion: UbicacionDelUsuario | null;
     };
-    if (!consulta.filtros) return;
+    const filtrosDeConsulta = consulta.filtros;
+    if (!filtrosDeConsulta) return;
     let vigente = true;
     setEstado((anterior) => ({ ...(anterior.clave === clave ? anterior : estadoInicial(clave)), cargando: true, error: null }));
-    buscarActividades(consulta.filtros, pagina, consulta.ubicacion, consulta.grupo)
-      .then((resultado) => {
+    // CU10 → CU08: un alta refresca las páginas visibles manteniendo las tarjetas y los filtros.
+    // Solo paginar pide una página nueva; refrescar reemplaza los datos para evitar duplicados.
+    const reemplazar = pagina === 1 || revisionCargada.current !== revision;
+    const paginas = reemplazar ? Array.from({ length: pagina }, (_, indice) => indice + 1) : [pagina];
+    Promise.all(paginas.map((numero) => buscarActividades(filtrosDeConsulta, numero, consulta.ubicacion, consulta.grupo)))
+      .then((resultados) => {
         if (!vigente) return;
+        const ultima = resultados[resultados.length - 1];
+        if (!ultima) return;
+        revisionCargada.current = revision;
+        const actividades = resultados.flatMap((resultado) => resultado.actividades);
         setEstado((anterior) => ({
           ...anterior,
-          actividades: [...anterior.actividades, ...resultado.actividades],
-          paginaCargada: resultado.pagina,
-          hayMas: resultado.hayMas,
-          hayIniciadasHoy: resultado.hayIniciadasHoy === true,
+          actividades: reemplazar ? actividades : [...anterior.actividades, ...actividades],
+          paginaCargada: ultima.pagina,
+          hayMas: ultima.hayMas,
+          hayIniciadasHoy: ultima.hayIniciadasHoy === true,
           cargando: false,
         }));
       })
@@ -71,7 +91,7 @@ export function useActividadesPorGrupo(
     return () => {
       vigente = false;
     };
-  }, [clave, pagina, intento]);
+  }, [clave, pagina, intento, revision]);
 
   return {
     ...actual,
