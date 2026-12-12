@@ -33,10 +33,10 @@
   --color-sobre-primario-velo: rgba(255, 255, 255, 0.14); /* etiquetas sobre la portada azul del login */
   /* Pronóstico (CU15): fondo celeste de la tarjeta del clima, siempre con texto --color-texto (8,3:1) */
   --color-pronostico: #7ccbf8;
-  /* Luces del semáforo del pronóstico: solo sobre el fondo --color-texto (más de 5:1); el veredicto va en texto */
-  --color-semaforo-rojo: #f87171;
-  --color-semaforo-amarillo: #f5b83d;
-  --color-semaforo-verde: #4ade80;
+  /* Luces del semáforo del pronóstico, saturadas para que brillen: solo sobre el fondo --color-texto; el veredicto va en texto */
+  --color-semaforo-rojo: #ff3b30;
+  --color-semaforo-amarillo: #ffd60a;
+  --color-semaforo-verde: #30d158;
   /* Acento (naranja): botón principal y detalles. Con texto encima, siempre sobre-acento */
   --color-acento: #f26a21;
   --color-acento-fuerte: #c2410c;
@@ -1041,28 +1041,37 @@ h2 {
 .pronostico__luces {
   display: inline-flex;
   flex-shrink: 0;
-  gap: 6px;
-  padding: 6px 8px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
   border-radius: 999px;
   background: var(--color-texto);
 }
+/* Apagadas: gris, sin su color. Encendida: más grande, en su color brillante y con halo del mismo color */
 .pronostico__luz {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  opacity: 0.3;
+  background: var(--color-texto-suave);
 }
 .pronostico__luz--encendida {
-  opacity: 1;
+  --color-luz: var(--color-semaforo-verde);
+  width: 22px;
+  height: 22px;
+  margin: 0 2px;
+  background: var(--color-luz);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--color-luz) 35%, transparent),
+    0 0 14px 4px var(--color-luz);
 }
-.pronostico__luz--rojo {
-  background: var(--color-semaforo-rojo);
+.pronostico__luz--rojo.pronostico__luz--encendida {
+  --color-luz: var(--color-semaforo-rojo);
 }
-.pronostico__luz--amarillo {
-  background: var(--color-semaforo-amarillo);
+.pronostico__luz--amarillo.pronostico__luz--encendida {
+  --color-luz: var(--color-semaforo-amarillo);
 }
-.pronostico__luz--verde {
-  background: var(--color-semaforo-verde);
+.pronostico__luz--verde.pronostico__luz--encendida {
+  --color-luz: var(--color-semaforo-verde);
 }
 .actividad__pronostico .pronostico__veredicto {
   font-size: 17px;
