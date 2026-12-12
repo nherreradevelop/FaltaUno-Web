@@ -16,26 +16,28 @@
  */
 :root {
   /* Neutros */
-  --color-fondo: #f3f6f2;
+  --color-fondo: #fff7ed;
   --color-superficie: #ffffff; /* tarjetas, inputs, menús */
-  --color-superficie-sutil: #e6ebe8; /* esqueletos de carga */
+  --color-superficie-sutil: #f3e9dc; /* esqueletos de carga */
   --color-superficie-translucida: rgba(255, 255, 255, 0.45);
-  --color-borde: #c9d3cf;
-  --color-texto: #0f2537;
-  --color-texto-suave: #4a5d6b;
+  --color-borde: #d9cbb8;
+  --color-texto: #192744; /* noche */
+  --color-texto-suave: #5b6480;
   /* Marca (azul) */
-  --color-primario: #1d6fb8;
+  --color-primario: #204dda;
   --color-texto-informativo: var(--color-primario);
-  --color-primario-oscuro: #13507f; /* primarioFuerte: hover y texto sobre primario-claro */
-  --color-primario-claro: #d6e8f5; /* primarioSuave */
-  --color-primario-medio: #5aa4dc; /* solo ilustraciones */
+  --color-primario-oscuro: #1a3dae; /* primarioFuerte: hover y texto sobre primario-claro */
+  --color-primario-claro: #e5ebfb; /* primarioSuave */
+  --color-primario-medio: #6385e8; /* solo ilustraciones */
   --color-sobre-primario: #ffffff; /* texto e íconos sobre primario, error y avatares */
   --color-sobre-primario-velo: rgba(255, 255, 255, 0.14); /* etiquetas sobre la portada azul del login */
+  /* Pronóstico (CU15): fondo celeste de la tarjeta del clima, siempre con texto --color-texto (8,3:1) */
+  --color-pronostico: #7ccbf8;
   /* Acento (naranja): solo detalles sin texto encima, nunca en botones */
-  --color-acento: #ef7d22;
-  --color-acento-fuerte: #d9661a;
-  --color-acento-suave: #fdebd9;
-  --color-acento-texto: #8a4210; /* texto sobre acento-suave */
+  --color-acento: #f26a21;
+  --color-acento-fuerte: #c2410c;
+  --color-acento-suave: #ffe3d2;
+  --color-acento-texto: #9a3a0b; /* texto sobre acento-suave */
   /* Variante verde agua para la sección financiera. */
   --color-finanzas-primario: #197d87;
   --color-finanzas-fuerte: #125763;
@@ -52,17 +54,17 @@
   --color-error-fondo: #fdecea; /* errorSuave */
   /* Avatares con iniciales (siempre con texto sobre-primario) */
   --color-avatar-1: #b45309;
-  --color-avatar-2: #1d6fb8;
+  --color-avatar-2: #204dda;
   --color-avatar-3: #2e7d4f;
   --color-avatar-4: #6d4aa3;
   --color-avatar-5: #0f766e;
-  --color-avatar-6: #13507f;
+  --color-avatar-6: #1a3dae;
   /* Terceros: atribución de Google Maps (color pedido por Google) */
   --color-atribucion-google: #5e5e5e;
   /* Capas */
-  --color-velo: rgba(15, 37, 55, 0.45);
-  --sombra-elevada: 0 12px 40px rgba(15, 37, 55, 0.25);
-  --sombra-suave: 0 2px 6px rgba(15, 37, 55, 0.18);
+  --color-velo: rgba(25, 39, 68, 0.45);
+  --sombra-elevada: 0 12px 40px rgba(25, 39, 68, 0.25);
+  --sombra-suave: 0 2px 6px rgba(25, 39, 68, 0.18);
   --sombra-pin: rgba(0, 0, 0, 0.33);
   --opacidad-deshabilitado: 0.6;
 
@@ -953,11 +955,14 @@ h2 {
   line-height: 1.6;
 }
 .actividad__pronostico {
-  background: var(--color-primario-claro);
-  border-color: var(--color-primario-claro);
+  background: var(--color-pronostico);
+  border-color: var(--color-pronostico);
 }
-.actividad__pronostico h2 {
-  color: var(--color-primario-oscuro);
+/* Sobre el celeste solo va --color-texto: texto-suave, primario-oscuro y exito no llegan a 4.5:1 de forma segura */
+.actividad__pronostico h2,
+.actividad__pronostico .texto-suave,
+.actividad__pronostico .actividad__nivel-recomendado {
+  color: var(--color-texto);
 }
 .actividad__pronostico p {
   margin: 0;
@@ -1015,7 +1020,7 @@ h2 {
   font-size: 1.45rem;
   font-weight: 700;
   line-height: 1.15;
-  color: var(--color-primario-oscuro);
+  color: var(--color-texto);
   text-wrap: balance;
 }
 .pronostico__datos {
@@ -1105,10 +1110,10 @@ h2 {
 }
 .actividad__pronostico .pronostico__consejo {
   padding-top: 10px;
-  border-top: 1px solid var(--color-borde);
+  border-top: 1px solid var(--color-superficie);
 }
 .pronostico__consejo strong {
-  color: var(--color-primario-oscuro);
+  color: var(--color-texto);
 }
 .actividad__error {
   display: flex;
@@ -2026,7 +2031,8 @@ h2 {
 .actividad-pronostico {
   padding: 16px;
   border-radius: 16px;
-  background: var(--color-primario-claro);
+  background: var(--color-pronostico);
+  color: var(--color-texto);
 }
 .actividad-pronostico p {
   margin-top: 8px;
