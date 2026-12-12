@@ -937,15 +937,37 @@ h2 {
   font-weight: 400;
   font-size: 14px;
 }
-.cupo {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--color-primario-claro);
-  overflow: hidden;
+/* Lugares de la actividad: un punto lleno por lugar ocupado y uno punteado por lugar libre */
+.actividad__lugares {
+  gap: 10px;
 }
-.cupo__relleno {
-  height: 100%;
-  background: var(--color-primario);
+.actividad__lugares-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.actividad__faltan {
+  background: var(--color-acento-suave);
+  color: var(--color-acento-texto);
+  font-weight: 700;
+}
+.lugares {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lugares__punto {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-texto);
+}
+.lugares__punto--libre {
+  box-sizing: border-box;
+  border: 2px dashed var(--color-texto);
+  background: transparent;
 }
 .etiqueta--rol {
   display: inline-flex;
@@ -1019,7 +1041,7 @@ h2 {
   align-items: baseline;
   gap: 4px;
   font-family: var(--fuente-titulos);
-  font-size: 3.5rem;
+  font-size: 4rem;
   font-weight: 800;
   line-height: 1;
 }
@@ -1028,7 +1050,44 @@ h2 {
 }
 .actividad__pronostico .pronostico__descripcion {
   margin-top: 4px;
-  font-size: 15px;
+  font-size: 17px;
+  font-weight: 600;
+}
+/* Los demás datos, cada uno en su recuadro blanco (ahí sí va texto-suave: 5,9:1 sobre blanco) */
+.pronostico__datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pronostico__dato {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--color-superficie);
+}
+.pronostico__dato-valor {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--fuente-titulos);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.pronostico__dato-unidad {
+  font-family: var(--fuente-texto);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-texto-suave);
+}
+.pronostico__dato-etiqueta {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--color-texto-suave);
 }
 .pronostico__semaforo {
   display: flex;

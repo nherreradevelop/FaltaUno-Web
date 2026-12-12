@@ -2,15 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { obtenerDetalleDeActividad } from '../api/actividades';
 import type { DetalleActividad, NivelActividad } from '../api/tipos';
-import {
-  formatearDia,
-  formatearFechaHora,
-  formatearHora,
-  formatearLugaresLibres,
-  formatearMonto,
-  hayLugaresLibres,
-  proporcionOcupada,
-} from '../comun/formato';
+import { formatearDia, formatearFechaHora, formatearHora, formatearMonto } from '../comun/formato';
 import { Avatar } from '../componentes/Avatar';
 import { FormularioUnirse, type ResultadoAlUnirse } from '../componentes/FormularioUnirse';
 import { GastosDeActividad } from '../componentes/GastosDeActividad';
@@ -284,9 +276,47 @@ function Cabecera({ actividad }: { actividad: DetalleActividad }) {
   );
 }
 
+/**
+ * Cuántos van y cuántos lugares quedan: un punto lleno por lugar ocupado y uno punteado por lugar libre.
+ * Glosario: solo una actividad Programada admite incorporaciones; después importa cuántos fueron, no cuántos faltan.
+ */
+function LugaresDeLaActividad({ actividad }: { actividad: DetalleActividad }) {
+  const { cuposOcupados, cupoMaximo } = actividad;
+  const ocupados = Math.min(cuposOcupados, cupoMaximo);
+  const libres = cupoMaximo - ocupados;
+  const mostrarCuantosFaltan = actividad.estado === 'programada' && libres > 0;
+  return (
+    <div className="tarjeta actividad__dato actividad__lugares">
+      <div className="actividad__lugares-cabecera">
+        <p className="actividad__dato-valor">
+          Participantes · {cuposOcupados} de {cupoMaximo}
+        </p>
+        {mostrarCuantosFaltan && <span className="etiqueta actividad__faltan">{textoDeCuantosFaltan(libres)}</span>}
+      </div>
+      <div
+        className="lugares"
+        role="progressbar"
+        aria-label="Lugares ocupados"
+        aria-valuemin={0}
+        aria-valuemax={cupoMaximo}
+        aria-valuenow={cuposOcupados}
+      >
+        {Array.from({ length: cupoMaximo }, (_, indice) => (
+          <span key={indice} className={indice < ocupados ? 'lugares__punto' : 'lugares__punto lugares__punto--libre'} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** "Falta 1", "Faltan 3". */
+function textoDeCuantosFaltan(libres: number): string {
+  if (libres === 1) return 'Falta 1';
+  return `Faltan ${libres}`;
+}
+
 /** Lo que decide si me uno: cuándo, si hay lugar y cuánto sale el traslado. */
 function Resumen({ actividad }: { actividad: DetalleActividad }) {
-  const ocupado = proporcionOcupada(actividad.cuposOcupados, actividad.cupoMaximo);
   return (
     <section className="actividad__resumen" aria-label="Resumen de la actividad">
       <div className="tarjeta actividad__dato">
@@ -300,47 +330,7 @@ function Resumen({ actividad }: { actividad: DetalleActividad }) {
           <span className="actividad__dato-linea">{formatearHora(actividad.fechaHoraInicio)}</span>
         </p>
       </div>
-      {/* Glosario: solo una actividad Programada admite incorporaciones; después importa cuántos fueron, no cuántos lugares quedan */}
-      {actividad.estado === 'programada' ? (
-        <div className="tarjeta actividad__dato">
-          <p className="actividad__dato-titulo">Lugares</p>
-          <p className="actividad__dato-valor">
-            {formatearLugaresLibres(actividad.cuposOcupados, actividad.cupoMaximo)}
-            {/* Sin lugares el texto ya es "2 de 2": no se repite el total */}
-            {hayLugaresLibres(actividad.cuposOcupados, actividad.cupoMaximo) && (
-              <span className="texto-suave actividad__dato-extra"> de {actividad.cupoMaximo}</span>
-            )}
-          </p>
-          <div
-            className="cupo"
-            role="progressbar"
-            aria-label="Lugares ocupados"
-            aria-valuemin={0}
-            aria-valuemax={actividad.cupoMaximo}
-            aria-valuenow={actividad.cuposOcupados}
-          >
-            <div className="cupo__relleno" style={{ width: `${ocupado * 100}%` }} />
-          </div>
-        </div>
-      ) : (
-        <div className="tarjeta actividad__dato">
-          <p className="actividad__dato-titulo">Participantes</p>
-          <p className="actividad__dato-valor">
-            {actividad.cuposOcupados}
-            <span className="texto-suave actividad__dato-extra"> de {actividad.cupoMaximo}</span>
-          </p>
-          <div
-            className="cupo"
-            role="progressbar"
-            aria-label="Lugares ocupados"
-            aria-valuemin={0}
-            aria-valuemax={actividad.cupoMaximo}
-            aria-valuenow={actividad.cuposOcupados}
-          >
-            <div className="cupo__relleno" style={{ width: `${ocupado * 100}%` }} />
-          </div>
-        </div>
-      )}
+      <LugaresDeLaActividad actividad={actividad} />
       {actividad.costoEstimadoCentesimos !== null && (
         <div className="tarjeta actividad__dato">
           <p className="actividad__dato-titulo">Traslado estimado</p>

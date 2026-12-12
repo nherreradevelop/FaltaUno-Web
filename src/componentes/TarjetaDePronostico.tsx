@@ -44,28 +44,38 @@ export function TarjetaDePronostico({ tarjeta, horaActividad, aptoPara }: PropsT
   );
 }
 
-/** El primer dato que manda la API va grande; los demás se leen en una línea debajo. */
+/** El primer dato que manda la API va grande, como titular; los demás, cada uno en su recuadro. */
 function DatoPrincipal({ dato, otrosDatos }: { dato: DatoDestacadoDelPronostico; otrosDatos: DatoDestacadoDelPronostico[] }) {
-  const descripcion = [dato.etiqueta, ...otrosDatos.map(describirDato)].join(' · ');
   return (
-    <div className="pronostico__principal">
-      <span className="pronostico__icono" aria-hidden="true">
-        {dato.icono}
-      </span>
-      <div>
-        <p className="pronostico__valor">
-          {dato.valor}
-          {dato.unidad && <span className="pronostico__unidad">{dato.unidad}</span>}
-        </p>
-        <p className="pronostico__descripcion">{descripcion}</p>
+    <>
+      <div className="pronostico__principal">
+        <span className="pronostico__icono" aria-hidden="true">
+          {dato.icono}
+        </span>
+        <div>
+          <p className="pronostico__valor">
+            {dato.valor}
+            {dato.unidad && <span className="pronostico__unidad">{dato.unidad}</span>}
+          </p>
+          <p className="pronostico__descripcion">{dato.etiqueta}</p>
+        </div>
       </div>
-    </div>
+      {otrosDatos.length > 0 && (
+        <ul className="pronostico__datos" aria-label="Datos del pronóstico">
+          {otrosDatos.map((otro) => (
+            <li key={otro.etiqueta} className="pronostico__dato">
+              <span className="pronostico__dato-valor">
+                <span aria-hidden="true">{otro.icono}</span>
+                {otro.valor}
+                {otro.unidad && <span className="pronostico__dato-unidad">{otro.unidad}</span>}
+              </span>
+              <span className="pronostico__dato-etiqueta">{otro.etiqueta}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
-}
-
-function describirDato(dato: DatoDestacadoDelPronostico): string {
-  const valorConUnidad = dato.unidad ? `${dato.valor} ${dato.unidad}` : dato.valor;
-  return `${dato.etiqueta.toLowerCase()} ${valorConUnidad}`;
 }
 
 /** Las tres luces son decorativas: el veredicto en texto es lo que se lee (y lo que anuncia el lector de pantalla). */
