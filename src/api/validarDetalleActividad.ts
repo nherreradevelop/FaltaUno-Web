@@ -44,11 +44,54 @@ function esOrganizador(valor: unknown): boolean {
     (esObjeto(valor) && typeof valor.id === 'string' && typeof valor.nombre === 'string' && esTextoNullable(valor.fotoUrl))
   );
 }
+function esDatoDestacado(valor: unknown): boolean {
+  return (
+    esObjeto(valor) &&
+    typeof valor.icono === 'string' &&
+    typeof valor.valor === 'string' &&
+    typeof valor.unidad === 'string' &&
+    typeof valor.etiqueta === 'string'
+  );
+}
+function esHoraDeTendencia(valor: unknown): boolean {
+  return (
+    esObjeto(valor) &&
+    typeof valor.hora === 'string' &&
+    typeof valor.probabilidadLluvia === 'number' &&
+    typeof valor.viento === 'number' &&
+    typeof valor.unidadViento === 'string'
+  );
+}
+function esMejorHorario(valor: unknown): boolean {
+  return (
+    valor === null ||
+    (esObjeto(valor) && typeof valor.texto === 'string' && Array.isArray(valor.horas) && valor.horas.every(esHoraDeTendencia))
+  );
+}
+/** CU15: la tarjeta es opcional para seguir mostrando los informes viejos (solo texto). */
+function esTarjetaPronostico(valor: unknown): boolean {
+  if (valor === undefined || valor === null) return true;
+  return (
+    esObjeto(valor) &&
+    (valor.semaforo === 'verde' || valor.semaforo === 'amarillo' || valor.semaforo === 'rojo') &&
+    typeof valor.veredicto === 'string' &&
+    typeof valor.conIA === 'boolean' &&
+    esTextoNullable(valor.titular) &&
+    Array.isArray(valor.datos) &&
+    valor.datos.every(esDatoDestacado) &&
+    Array.isArray(valor.avisos) &&
+    valor.avisos.every((aviso) => typeof aviso === 'string') &&
+    esTextoNullable(valor.interpretacion) &&
+    esMejorHorario(valor.mejorHorario) &&
+    esTextoNullable(valor.consejo)
+  );
+}
 function esPronostico(valor: unknown): boolean {
   return (
     valor === null ||
     (esObjeto(valor) &&
       typeof valor.resumen === 'string' &&
+      esTarjetaPronostico(valor.tarjeta) &&
       (valor.nivelRecomendado === null || esNivel(valor.nivelRecomendado)) &&
       typeof valor.interpretacionDisponible === 'boolean' &&
       esFecha(valor.fechaGeneracion))

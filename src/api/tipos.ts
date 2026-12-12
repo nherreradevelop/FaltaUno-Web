@@ -141,8 +141,42 @@ export interface Ubicacion {
   lng: number;
 }
 
+/** CU15: color del semáforo de la tarjeta de pronóstico; siempre va con su veredicto en texto. */
+export type ColorSemaforo = 'verde' | 'amarillo' | 'rojo';
+
+/** Recuadro de la tarjeta: lo arma la API según el deporte. El ícono es decorativo. */
+export interface DatoDestacadoDelPronostico {
+  icono: string;
+  valor: string;
+  unidad: string;
+  etiqueta: string;
+}
+
+export interface HoraDeTendencia {
+  hora: string;
+  probabilidadLluvia: number;
+  viento: number;
+  unidadViento: string;
+}
+
+export interface TarjetaPronostico {
+  semaforo: ColorSemaforo;
+  veredicto: string;
+  /** false: la generó el respaldo sin IA y solo trae semáforo, datos y avisos. */
+  conIA: boolean;
+  titular: string | null;
+  datos: DatoDestacadoDelPronostico[];
+  /** Solo sin IA: avisos objetivos con los datos crudos. */
+  avisos: string[];
+  interpretacion: string | null;
+  mejorHorario: { texto: string; horas: HoraDeTendencia[] } | null;
+  consejo: string | null;
+}
+
 export interface PronosticoDeActividad {
   resumen: string;
+  /** CU15: null (o ausente) en informes viejos, que solo traen el texto de `resumen`. */
+  tarjeta?: TarjetaPronostico | null;
   nivelRecomendado: NivelActividad | null;
   interpretacionDisponible: boolean;
   fechaGeneracion: string;

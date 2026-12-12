@@ -17,6 +17,7 @@ import { GastosDeActividad } from '../componentes/GastosDeActividad';
 import { LimiteDeError } from '../componentes/LimiteDeError';
 import { IconoCompartir, IconoMasOpciones, IconoSilenciar, IconoTilde } from '../componentes/Iconos';
 import { MapaDelRecorrido } from '../componentes/MapaDelRecorrido';
+import { TarjetaDePronostico } from '../componentes/TarjetaDePronostico';
 import { puntosDePartidaEnMapa } from '../comun/puntosDePartida';
 import { ParticipantesDeActividad, useParticipantes, type EstadoParticipantes } from '../componentes/ParticipantesDeActividad';
 import { useMisValoraciones, type EstadoMisValoraciones } from '../componentes/ValoracionesDeActividad';
@@ -389,20 +390,22 @@ function AvisoDeEstado({ actividad }: { actividad: DetalleActividad }) {
 }
 
 /**
- * CU09 FP paso 2: información ambiental disponible. Sin información queda en una línea, para no ocupar lugar con un
- * aviso vacío. Pendiente: CU15 – mostrar los datos ambientales detallados.
+ * CU09 FP paso 2 y CU15: información ambiental disponible. Sin información no se muestra nada (aparece cuando n8n
+ * termina de generarlo). Con tarjeta muestra semáforo, datos y consejo; los informes viejos siguen como texto.
  */
 function Pronostico({ actividad }: { actividad: DetalleActividad }) {
   const { pronostico } = actividad;
-  if (pronostico === null) {
+  // Mientras n8n no generó el pronóstico, la tarjeta no se muestra
+  if (pronostico === null) return null;
+  if (pronostico.tarjeta) {
     return (
-      <section className="tarjeta actividad__pronostico actividad__pronostico--vacio" aria-label="Pronóstico para la actividad">
-        <p>
-          <strong>Pronóstico:</strong> no disponible.
-        </p>
+      <section className="tarjeta actividad__pronostico" aria-labelledby="titulo-pronostico">
+        <TarjetaDePronostico tarjeta={pronostico.tarjeta} />
+        <p className="texto-suave actividad__pie-pronostico">Actualizado {formatearFechaHora(pronostico.fechaGeneracion)}</p>
       </section>
     );
   }
+  // Informes viejos: solo texto
   return (
     <section className="tarjeta actividad__pronostico" aria-labelledby="titulo-pronostico">
       <h2 id="titulo-pronostico">Pronóstico para la actividad</h2>
