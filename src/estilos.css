@@ -33,11 +33,17 @@
   --color-sobre-primario-velo: rgba(255, 255, 255, 0.14); /* etiquetas sobre la portada azul del login */
   /* Pronóstico (CU15): fondo celeste de la tarjeta del clima, siempre con texto --color-texto (8,3:1) */
   --color-pronostico: #7ccbf8;
-  /* Acento (naranja): solo detalles sin texto encima, nunca en botones */
+  /* Acento (naranja): botón principal y detalles. Con texto encima, siempre sobre-acento */
   --color-acento: #f26a21;
   --color-acento-fuerte: #c2410c;
   --color-acento-suave: #ffe3d2;
   --color-acento-texto: #9a3a0b; /* texto sobre acento-suave */
+  --color-acento-claro: #f47f3e; /* hover del botón principal (5,6:1 con sobre-acento) */
+  --color-sobre-acento: #192744; /* texto e íconos sobre acento: el blanco no llega a 4.5:1 */
+  /* Botón principal: naranja con texto noche. Las secciones financieras lo cambian por su color. */
+  --color-boton: var(--color-acento);
+  --color-boton-hover: var(--color-acento-claro);
+  --color-sobre-boton: var(--color-sobre-acento);
   /* Variante verde agua para la sección financiera. */
   --color-finanzas-primario: #197d87;
   --color-finanzas-fuerte: #125763;
@@ -139,15 +145,15 @@ h2 {
   height: 50px;
   border: none;
   border-radius: 25px;
-  background: var(--color-primario);
-  color: var(--color-sobre-primario);
+  background: var(--color-boton);
+  color: var(--color-sobre-boton);
   font-family: var(--fuente-texto);
   font-weight: 700;
   font-size: 16px;
   cursor: pointer;
 }
 .boton:hover:not(:disabled) {
-  background: var(--color-primario-oscuro);
+  background: var(--color-boton-hover);
 }
 .boton:disabled {
   opacity: var(--opacidad-deshabilitado);
@@ -157,6 +163,7 @@ h2 {
 .boton--peligro,
 .boton--peligro:hover:not(:disabled) {
   background: var(--color-error);
+  color: var(--color-sobre-primario);
 }
 /* Foco visible en todo control con forma de botón */
 .boton:focus-visible,
@@ -1675,7 +1682,7 @@ h2 {
 /* La regla global "a:hover" cambia el color del texto: un enlace-botón mantiene el de su variante */
 .boton.enlace-boton,
 .boton.enlace-boton:hover {
-  color: var(--color-sobre-primario);
+  color: var(--color-sobre-boton);
 }
 .boton-secundario.enlace-boton,
 .boton-secundario.enlace-boton:hover {
@@ -2057,10 +2064,6 @@ h2 {
   display: grid;
   gap: 12px;
 }
-.actividad-acciones .boton {
-  background: var(--color-acento);
-  color: var(--color-texto);
-}
 .actividad-acciones > button:last-child {
   padding: 12px;
   border: 0;
@@ -2225,6 +2228,9 @@ h2 {
   --color-primario-oscuro: var(--color-finanzas-fuerte);
   --color-primario-claro: var(--color-finanzas-suave);
   --color-primario-medio: var(--color-finanzas-medio);
+  --color-boton: var(--color-finanzas-primario);
+  --color-boton-hover: var(--color-finanzas-fuerte);
+  --color-sobre-boton: var(--color-sobre-primario);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
@@ -2337,12 +2343,18 @@ h2 {
   --color-primario-oscuro: var(--color-acento-texto);
   --color-primario-claro: var(--color-acento-suave);
   --color-primario-medio: var(--color-acento);
+  --color-boton: var(--color-acento);
+  --color-boton-hover: var(--color-acento-claro);
+  --color-sobre-boton: var(--color-sobre-acento);
 }
 .gastos__balances {
   --color-primario: var(--color-balances-primario);
   --color-primario-oscuro: var(--color-balances-primario);
   --color-primario-claro: var(--color-balances-suave);
   --color-primario-medio: var(--color-balances-primario);
+  --color-boton: var(--color-balances-primario);
+  --color-boton-hover: var(--color-balances-primario);
+  --color-sobre-boton: var(--color-sobre-primario);
   gap: 16px;
 }
 .gastos__balances > h3 {
