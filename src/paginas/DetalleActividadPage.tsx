@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { obtenerDetalleDeActividad } from '../api/actividades';
-import type { DetalleActividad } from '../api/tipos';
+import type { DetalleActividad, NivelActividad } from '../api/tipos';
 import {
   formatearDia,
   formatearFechaHora,
@@ -400,7 +400,11 @@ function Pronostico({ actividad }: { actividad: DetalleActividad }) {
   if (pronostico.tarjeta) {
     return (
       <section className="tarjeta actividad__pronostico" aria-labelledby="titulo-pronostico">
-        <TarjetaDePronostico tarjeta={pronostico.tarjeta} />
+        <TarjetaDePronostico
+          tarjeta={pronostico.tarjeta}
+          horaActividad={formatearHora(actividad.fechaHoraInicio)}
+          aptoPara={textoAptoPara(pronostico.nivelRecomendado)}
+        />
         <p className="texto-suave actividad__pie-pronostico">Actualizado {formatearFechaHora(pronostico.fechaGeneracion)}</p>
       </section>
     );
@@ -410,14 +414,18 @@ function Pronostico({ actividad }: { actividad: DetalleActividad }) {
     <section className="tarjeta actividad__pronostico" aria-labelledby="titulo-pronostico">
       <h2 id="titulo-pronostico">Pronóstico para la actividad</h2>
       {pronostico.nivelRecomendado && (
-        <p className="actividad__nivel-recomendado">
-          Apto para nivel {ETIQUETA_NIVEL[pronostico.nivelRecomendado].toLowerCase()}.
-        </p>
+        <p className="actividad__nivel-recomendado">{textoAptoPara(pronostico.nivelRecomendado)}.</p>
       )}
       <p>{pronostico.resumen}</p>
       <p className="texto-suave actividad__pie-pronostico">Actualizado {formatearFechaHora(pronostico.fechaGeneracion)}</p>
     </section>
   );
+}
+
+/** "Apto para nivel intermedio", o null si el informe no recomienda un nivel. */
+function textoAptoPara(nivel: NivelActividad | null): string | null {
+  if (nivel === null) return null;
+  return `Apto para nivel ${ETIQUETA_NIVEL[nivel].toLowerCase()}`;
 }
 
 /**

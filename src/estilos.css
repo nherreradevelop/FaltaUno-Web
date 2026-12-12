@@ -33,6 +33,10 @@
   --color-sobre-primario-velo: rgba(255, 255, 255, 0.14); /* etiquetas sobre la portada azul del login */
   /* Pronóstico (CU15): fondo celeste de la tarjeta del clima, siempre con texto --color-texto (8,3:1) */
   --color-pronostico: #7ccbf8;
+  /* Luces del semáforo del pronóstico: solo sobre el fondo --color-texto (más de 5:1); el veredicto va en texto */
+  --color-semaforo-rojo: #f87171;
+  --color-semaforo-amarillo: #f5b83d;
+  --color-semaforo-verde: #4ade80;
   /* Acento (naranja): botón principal y detalles. Con texto encima, siempre sobre-acento */
   --color-acento: #f26a21;
   --color-acento-fuerte: #c2410c;
@@ -982,107 +986,96 @@ h2 {
 .actividad__pie-pronostico {
   font-size: 13px;
 }
-/* CU15: tarjeta del pronóstico (semáforo, datos destacados, tendencia y consejo) */
+/* CU15: tarjeta del pronóstico (dato principal, semáforo, tendencia por hora y consejo). Sobre el celeste, solo texto noche. */
 .pronostico__cabecera {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-}
-.pronostico__cabecera h2 {
-  margin: 0;
-}
-.pronostico__semaforo {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 8px 16px 8px 13px;
-  border-radius: 999px;
-  font-size: 16px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.pronostico__semaforo::before {
-  content: '';
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.pronostico__semaforo--verde {
-  background: var(--color-exito-suave);
-  color: var(--color-exito);
-}
-.pronostico__semaforo--amarillo {
-  background: var(--color-advertencia-suave);
-  color: var(--color-advertencia);
-}
-.pronostico__semaforo--rojo {
-  background: var(--color-error-fondo);
-  color: var(--color-error);
-}
-.actividad__pronostico .pronostico__titular {
-  font-family: var(--fuente-titulos);
-  font-size: 1.45rem;
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--color-texto);
-  text-wrap: balance;
-}
-.pronostico__datos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.pronostico__dato {
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--color-superficie);
-}
-.pronostico__valor {
-  display: flex;
   align-items: baseline;
-  gap: 6px;
-  font-family: var(--fuente-titulos);
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.1;
-  white-space: nowrap;
+  justify-content: space-between;
+  gap: 4px 12px;
 }
-.pronostico__unidad {
+.actividad__pronostico .pronostico__cabecera h2 {
+  margin: 0;
   font-family: var(--fuente-texto);
   font-size: 14px;
-  font-weight: 600;
-  color: var(--color-texto-suave);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
-.pronostico__etiqueta {
-  display: block;
-  margin-top: 2px;
-  font-size: 13px;
-  color: var(--color-texto-suave);
+.pronostico__hora-actividad {
+  font-size: 14px;
 }
-.pronostico__avisos {
+.pronostico__principal {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.pronostico__icono {
+  font-size: 56px;
+  line-height: 1;
+}
+.actividad__pronostico .pronostico__valor {
+  display: flex;
+  align-items: baseline;
   gap: 4px;
-  margin: 0;
-  padding: 10px 12px 10px 28px;
-  border-radius: 12px;
-  background: var(--color-advertencia-suave);
-  color: var(--color-advertencia);
-  font-weight: 600;
+  font-family: var(--fuente-titulos);
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.pronostico__unidad {
+  font-size: 1.5rem;
+}
+.actividad__pronostico .pronostico__descripcion {
+  margin-top: 4px;
+  font-size: 15px;
+}
+.pronostico__semaforo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--color-superficie-translucida);
+}
+.pronostico__luces {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: var(--color-texto);
+}
+.pronostico__luz {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  opacity: 0.3;
+}
+.pronostico__luz--encendida {
+  opacity: 1;
+}
+.pronostico__luz--rojo {
+  background: var(--color-semaforo-rojo);
+}
+.pronostico__luz--amarillo {
+  background: var(--color-semaforo-amarillo);
+}
+.pronostico__luz--verde {
+  background: var(--color-semaforo-verde);
+}
+.actividad__pronostico .pronostico__veredicto {
+  font-size: 17px;
+  font-weight: 800;
+}
+.actividad__pronostico .pronostico__titular {
+  font-size: 14px;
+  line-height: 1.35;
 }
 .pronostico__tendencia {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--color-superficie);
+  gap: 8px;
 }
 .actividad__pronostico .pronostico__tendencia-texto {
   font-weight: 700;
@@ -1096,24 +1089,52 @@ h2 {
   list-style: none;
   text-align: center;
   font-size: 13px;
-  color: var(--color-texto-suave);
 }
-.pronostico__horas b {
-  display: block;
+.pronostico__hora {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 12px;
+}
+.pronostico__hora--actividad {
+  background: var(--color-superficie-translucida);
+}
+.pronostico__hora b {
   font-size: 14px;
-  color: var(--color-texto);
 }
 .pronostico__barra {
   display: flex;
   align-items: flex-end;
-  justify-content: center;
+  width: 8px;
   height: 40px;
-  margin: 4px 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--color-superficie-translucida);
 }
 .pronostico__barra span {
-  width: 55%;
-  border-radius: 6px 6px 2px 2px;
-  background: var(--color-primario-medio);
+  width: 100%;
+  background: var(--color-texto);
+}
+.actividad__pronostico .pronostico__apto {
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+  font-weight: 700;
+}
+.pronostico__avisos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 12px 10px 28px;
+  border-radius: 12px;
+  background: var(--color-advertencia-suave);
+  color: var(--color-advertencia);
+  font-weight: 600;
 }
 .actividad__pronostico .pronostico__consejo {
   padding-top: 10px;
