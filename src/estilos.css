@@ -946,6 +946,27 @@ h2 {
   flex-wrap: wrap;
   gap: 8px;
 }
+.actividad__fila-organizador {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.actividad__deporte {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--color-primario-claro);
+  color: var(--color-primario-oscuro);
+  font-weight: 700;
+  font-size: 16px;
+}
+.icono-deporte {
+  flex: none;
+}
 .actividad__organizador {
   display: flex;
   align-items: center;

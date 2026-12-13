@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { IconoDeporte } from './IconoDeporte';
 import type { Deporte, FiltrosDeBusqueda, FranjaHoraria, NivelActividad, OrdenDeBusqueda } from '../api/tipos';
 import { atajoDelRango, rangoDelAtajo, type AtajoDeFecha } from '../comun/fechasRapidas';
 import { FILTROS_INICIALES } from '../comun/filtrosDeSesion';
@@ -158,6 +159,7 @@ function FilaDeDeportes({
           aria-pressed={elegidos.includes(deporte.id)}
           onClick={() => alCambiar(alternar(elegidos, deporte.id))}
         >
+          <IconoDeporte clave={deporte.icono} />
           {deporte.nombre}
         </button>
       ))}

@@ -8,6 +8,7 @@ import { FormularioUnirse, type ResultadoAlUnirse } from '../componentes/Formula
 import { GastosDeActividad } from '../componentes/GastosDeActividad';
 import { LimiteDeError } from '../componentes/LimiteDeError';
 import { IconoCompartir, IconoMasOpciones, IconoSilenciar, IconoTilde } from '../componentes/Iconos';
+import { IconoDeporte } from '../componentes/IconoDeporte';
 import { MapaDelRecorrido } from '../componentes/MapaDelRecorrido';
 import { TarjetaDePronostico } from '../componentes/TarjetaDePronostico';
 import { puntosDePartidaEnMapa } from '../comun/puntosDePartida';
@@ -255,8 +256,7 @@ function Cabecera({ actividad }: { actividad: DetalleActividad }) {
   const etiquetaRol = ETIQUETA_ROL[actividad.miRol];
   return (
     <section className="actividad__cabecera">
-      <ul className="actividad__etiquetas" aria-label="Deporte, estado y nivel">
-        <li className="etiqueta">{actividad.deporte.nombre}</li>
+      <ul className="actividad__etiquetas" aria-label="Estado y nivel">
         {/* CU09 RN4: estado de la actividad */}
         <li className={`etiqueta etiqueta--${actividad.estado}`}>{ETIQUETA_ESTADO[actividad.estado]}</li>
         <li className="etiqueta etiqueta--neutra">{ETIQUETA_NIVEL[actividad.nivel]}</li>
@@ -270,7 +270,14 @@ function Cabecera({ actividad }: { actividad: DetalleActividad }) {
       </ul>
       <h1>{actividad.nombre}</h1>
       {/* Si el organizador es el propio usuario, ya lo dice la etiqueta "Sos el organizador" */}
-      {actividad.miRol !== 'organizador' && <Organizador organizador={actividad.organizador} />}
+      {/* Organizador a la izquierda y deporte a la derecha, en la misma fila */}
+      <div className="actividad__fila-organizador">
+        {actividad.miRol !== 'organizador' ? <Organizador organizador={actividad.organizador} /> : <span />}
+        <span className="actividad__deporte">
+          <IconoDeporte clave={actividad.deporte.icono} tamano={20} />
+          {actividad.deporte.nombre}
+        </span>
+      </div>
       <AvisoDeEstado actividad={actividad} />
     </section>
   );
