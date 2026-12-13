@@ -1874,10 +1874,6 @@ h2 {
   max-width: 80rem;
   margin: 0 auto;
   padding: 2rem 1.5rem 3rem;
-  display: grid;
-  grid-template-columns: minmax(16rem, 22rem) 1fr;
-  align-items: start;
-  gap: 1.5rem;
 }
 .explorar__contenido {
   display: flex;
@@ -1887,8 +1883,38 @@ h2 {
 }
 .explorar__titulo {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 1.5rem;
+}
+
+/* Búsqueda por nombre o lugar */
+.busqueda {
+  flex: 0 1 26rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--color-borde);
+  border-radius: 23px;
+  background: var(--color-superficie);
+  color: var(--color-texto-suave);
+}
+.busqueda:focus-within {
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 2px var(--color-primario);
+}
+.busqueda input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--fuente-texto);
+  font-size: 15px;
+  color: var(--color-texto);
 }
 .explorar__titulo h1 {
   font-size: 2rem;
@@ -1897,17 +1923,119 @@ h2 {
 .filtros {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-borde);
 }
-.filtros__encabezado {
+.filtros__fila {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
-.filtros__encabezado h2 {
+.filtros__fila--resumen {
+  min-height: 36px;
+}
+.filtros__grupo-en-linea {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.filtros__separador {
+  width: 1px;
+  height: 24px;
+  margin: 0 4px;
+  background: var(--color-borde);
+}
+.filtros__empuje {
+  flex: 1;
+}
+.filtros__sin-filtros {
+  font-size: 14px;
+}
+.filtros__elegidos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.filtro-elegido {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 16px;
+  background: var(--color-primario-claro);
+  color: var(--color-primario-oscuro);
   font-family: var(--fuente-texto);
-  font-size: 1.1rem;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.filtros__orden {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--color-texto-suave);
+}
+.filtros__aviso {
+  margin: 0;
+  font-size: 13px;
+  text-align: right;
+}
+.filtros__orden select {
+  width: auto;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font-family: var(--fuente-texto);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Botón con panel desplegable (Más deportes, departamento, fechas, Más filtros) */
+.desplegable {
+  position: relative;
+}
+.chip--desplegable {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chip--desplegable[data-activo] {
+  border-color: var(--color-primario);
+  background: var(--color-primario-claro);
+  color: var(--color-primario-oscuro);
   font-weight: 700;
+}
+.desplegable__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  min-width: 16rem;
+  max-width: min(22rem, 90vw);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 16px;
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-elevada);
+}
+.desplegable__panel--derecha {
+  left: auto;
+  right: 0;
 }
 .filtros__grupo {
   margin: 0;
@@ -2080,8 +2208,12 @@ h2 {
 }
 
 @media (max-width: 860px) {
-  .explorar {
-    grid-template-columns: 1fr;
+  .busqueda {
+    flex-basis: 100%;
+  }
+  .filtros__separador,
+  .filtros__empuje {
+    display: none;
   }
   .encabezado {
     padding: 12px 1rem;

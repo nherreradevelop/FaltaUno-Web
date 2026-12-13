@@ -12,6 +12,9 @@ import type {
   UbicacionDelUsuario,
 } from './tipos';
 
+/** Con una sola letra coincidiría casi todo: la API pide al menos dos (igual que acá). */
+export const LARGO_MINIMO_DE_BUSQUEDA = 2;
+
 /** CU08 ER4: la respuesta llegó, pero no tiene la forma esperada. */
 const MENSAJE_RESPUESTA_INVALIDA = 'Ocurrió un error al cargar las actividades. Probá de nuevo más tarde.';
 
@@ -29,6 +32,9 @@ function aParametrosDeBusqueda(
   if (filtros.desde) parametros.set('desde', filtros.desde);
   if (filtros.hasta) parametros.set('hasta', filtros.hasta);
   if (filtros.cupoMaximo !== null) parametros.set('cupoMaximo', String(filtros.cupoMaximo));
+  const texto = filtros.texto?.trim() ?? '';
+  if (texto.length >= LARGO_MINIMO_DE_BUSQUEDA) parametros.set('texto', texto);
+  if (filtros.orden) parametros.set('orden', filtros.orden);
   // RN1: la ubicación solo se usa para ordenar por cercanía; sin permiso, se ordena solo por fecha
   if (ubicacion) {
     parametros.set('lat', String(ubicacion.lat));
