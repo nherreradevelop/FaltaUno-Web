@@ -106,7 +106,14 @@ export interface FiltrosDeBusqueda {
   /** AAAA-MM-DD */
   hasta: string;
   cupoMaximo: number | null;
+  /** Búsqueda por nombre o lugar; se envía desde 2 letras. Puede faltar en filtros guardados antes de existir. */
+  texto?: string;
+  /** Sin valor: recomendadas. */
+  orden?: OrdenDeBusqueda;
 }
+
+/** recomendadas: por día y cercanía (RN1). proximas: por fecha. cercanas: por distancia (necesita ubicación). */
+export type OrdenDeBusqueda = 'recomendadas' | 'proximas' | 'cercanas';
 
 /** Ubicación del navegador; solo se usa para ordenar por cercanía (CU08 RN1). */
 export interface UbicacionDelUsuario {

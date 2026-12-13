@@ -6,7 +6,7 @@ import type { Deporte, FiltrosDeBusqueda, UbicacionDelUsuario } from '../api/tip
 import { FILTROS_INICIALES } from '../comun/filtrosDeSesion';
 import { useFiltrosDeSesion } from '../sesion/useFiltrosDeSesion';
 import { obtenerUbicacion } from '../comun/ubicacion';
-import { FiltrosDeActividades, type ErroresDeFiltros } from '../componentes/FiltrosDeActividades';
+import { CampoDeBusqueda, FiltrosDeActividades, type ErroresDeFiltros } from '../componentes/FiltrosDeActividades';
 import { EsqueletoDeActividades } from '../componentes/EsqueletoDeActividades';
 import { ResultadosDeBusqueda } from '../componentes/ResultadosDeBusqueda';
 import { BannerActividadesHoy } from '../componentes/BannerActividadesHoy';
@@ -107,23 +107,24 @@ export function ExplorarPage() {
 
   return (
     <main className="explorar">
-      {filtros ? (
-        <FiltrosDeActividades
-          filtros={filtros}
-          errores={errores}
-          deportes={opciones.deportes}
-          departamentos={opciones.departamentos}
-          alCambiar={setFiltros}
-          alLimpiar={() => setFiltros(FILTROS_INICIALES)}
-        />
-      ) : (
-        <p className="texto-suave">Cargando tus filtros…</p>
-      )}
-
       <section className="explorar__contenido" aria-labelledby="titulo-explorar">
         <div className="explorar__titulo">
           <h1 id="titulo-explorar">Explorar actividades</h1>
+          {filtros && <CampoDeBusqueda texto={filtros.texto ?? ''} alCambiar={(texto) => setFiltros({ ...filtros, texto })} />}
         </div>
+
+        {filtros ? (
+          <FiltrosDeActividades
+            filtros={filtros}
+            errores={errores}
+            deportes={opciones.deportes}
+            departamentos={opciones.departamentos}
+            hayUbicacion={Boolean(ubicacion)}
+            alCambiar={setFiltros}
+          />
+        ) : (
+          <p className="texto-suave">Cargando tus filtros…</p>
+        )}
 
         {aviso && (
           <p className="aviso-info" role="alert">

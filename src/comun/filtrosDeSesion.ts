@@ -8,6 +8,8 @@ export const FILTROS_INICIALES: FiltrosDeBusqueda = {
   desde: '',
   hasta: '',
   cupoMaximo: null,
+  texto: '',
+  orden: 'recomendadas',
 };
 
 /** Valida los datos locales antes de recuperar una selección de la sesión. */
@@ -30,7 +32,9 @@ export function sonFiltrosValidos(valor: unknown): valor is FiltrosDeBusqueda {
     fechaValida(filtros.hasta) &&
     (!filtros.desde || !filtros.hasta || filtros.desde <= filtros.hasta) &&
     (filtros.cupoMaximo === null ||
-      (typeof filtros.cupoMaximo === 'number' && Number.isInteger(filtros.cupoMaximo) && filtros.cupoMaximo > 0))
+      (typeof filtros.cupoMaximo === 'number' && Number.isInteger(filtros.cupoMaximo) && filtros.cupoMaximo > 0)) &&
+    (filtros.texto === undefined || typeof filtros.texto === 'string') &&
+    (filtros.orden === undefined || ['recomendadas', 'proximas', 'cercanas'].includes(filtros.orden))
   );
 }
 

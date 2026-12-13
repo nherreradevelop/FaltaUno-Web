@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ícono "cuadrícula 2x2" sin fondo: tres lugares ocupados y uno libre punteado.
+       Puntos azules con el navegador en modo claro y crema en modo oscuro -->
+  <style>
+    .lugar { fill: #204dda; }
+    @media (prefers-color-scheme: dark) {
+      .lugar { fill: #fff7ed; }
+    }
+  </style>
+  <circle class="lugar" cx="17" cy="17" r="14"/>
+  <circle class="lugar" cx="47" cy="17" r="14"/>
+  <circle class="lugar" cx="17" cy="47" r="14"/>
+  <circle cx="47" cy="47" r="11" fill="none" stroke="#f26a21" stroke-width="3.6" stroke-dasharray="4 3"/>
+</svg>

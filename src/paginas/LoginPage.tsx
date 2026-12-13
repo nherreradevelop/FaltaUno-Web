@@ -1,3 +1,4 @@
+import { LogoFaltaUno } from '../componentes/LogoFaltaUno';
 import { useState, type FormEvent } from 'react';
 import { iniciarSesion, iniciarSesionConGoogle } from '../api/auth';
 import { ErrorApi } from '../api/cliente';
@@ -126,10 +127,7 @@ export function LoginPage() {
           />
         </svg>
         <div className="login__marca">
-          <span className="login__logo">
-            <img src="/logo-faltauno.png" alt="Logo de FaltaUno" />
-          </span>
-          FaltaUno
+          <LogoFaltaUno fondo="oscuro" tamano={20} />
         </div>
         <div className="login__lema">
           <h1>

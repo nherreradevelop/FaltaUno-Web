@@ -2,7 +2,7 @@
 # Necesita la API levantada (repositorio FaltaUno-API: docker compose up -d) en http://localhost:3000.
 #
 # Desarrollo:   docker compose up -d --build
-#               docker compose watch        (recarga en caliente: copia los cambios de src/ al contenedor)
+#               docker compose watch        (recarga en caliente: copia los cambios de src/, public/ e index.html al contenedor)
 # Producción:   docker compose -f docker-compose.yml -f docker-compose.produccion.yml up -d --build
 # Detener:      docker compose down
 #
@@ -30,6 +30,9 @@ services:
         - action: sync
           path: ./public
           target: /app/public
+        - action: sync
+          path: ./index.html
+          target: /app/index.html
         - action: sync+restart
           path: ./vite.config.ts
           target: /app/vite.config.ts

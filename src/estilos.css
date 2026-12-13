@@ -15,34 +15,50 @@
  * Ningún color se escribe a mano fuera de este bloque. Un color nuevo entra por PR, en web y mobile a la vez.
  */
 :root {
+  color-scheme: light dark;
   /* Neutros */
-  --color-fondo: #f3f6f2;
+  --color-fondo: #fff7ed;
   --color-superficie: #ffffff; /* tarjetas, inputs, menús */
-  --color-superficie-sutil: #e6ebe8; /* esqueletos de carga */
+  --color-superficie-sutil: #f3e9dc; /* esqueletos de carga */
   --color-superficie-translucida: rgba(255, 255, 255, 0.45);
-  --color-borde: #c9d3cf;
-  --color-texto: #0f2537;
-  --color-texto-suave: #4a5d6b;
+  --color-borde: #d9cbb8;
+  --color-texto: #192744; /* noche */
+  --color-texto-suave: #5b6480;
   /* Marca (azul) */
-  --color-primario: #1d6fb8;
+  --color-primario: #204dda;
   --color-texto-informativo: var(--color-primario);
-  --color-primario-oscuro: #13507f; /* primarioFuerte: hover y texto sobre primario-claro */
-  --color-primario-claro: #d6e8f5; /* primarioSuave */
-  --color-primario-medio: #5aa4dc; /* solo ilustraciones */
+  --color-primario-oscuro: #1a3dae; /* primarioFuerte: hover y texto sobre primario-claro */
+  --color-primario-claro: #e5ebfb; /* primarioSuave */
+  --color-primario-medio: #6385e8; /* solo ilustraciones */
   --color-sobre-primario: #ffffff; /* texto e íconos sobre primario, error y avatares */
   --color-sobre-primario-velo: rgba(255, 255, 255, 0.14); /* etiquetas sobre la portada azul del login */
-  /* Acento (naranja): solo detalles sin texto encima, nunca en botones */
-  --color-acento: #ef7d22;
-  --color-acento-fuerte: #d9661a;
-  --color-acento-suave: #fdebd9;
-  --color-acento-texto: #8a4210; /* texto sobre acento-suave */
-  /* Variante verde agua para la sección financiera. */
-  --color-finanzas-primario: #197d87;
-  --color-finanzas-fuerte: #125763;
-  --color-finanzas-suave: #d4efed;
-  --color-finanzas-medio: #6ec6c7;
-  --color-balances-primario: #24755d;
-  --color-balances-suave: #e0f1e7;
+  /* Pronóstico (CU15): fondo celeste de la tarjeta del clima, siempre con texto --color-texto (8,3:1) */
+  --color-pronostico: #7ccbf8;
+  --color-pronostico-etiqueta: var(--color-texto); /* título de la tarjeta del pronóstico */
+  /* Luces del semáforo del pronóstico, saturadas para que brillen: solo sobre el fondo --color-texto; el veredicto va en texto */
+  --color-semaforo-fondo: #192744; /* cápsula del semáforo y luces apagadas: iguales en los dos modos */
+  --color-semaforo-apagada: #5b6480;
+  --color-semaforo-rojo: #ff3b30;
+  --color-semaforo-amarillo: #ffd60a;
+  --color-semaforo-verde: #30d158;
+  /* Acento (naranja): botón principal y detalles. Con texto encima, siempre sobre-acento */
+  --color-acento: #f26a21;
+  --color-acento-fuerte: #c2410c;
+  --color-acento-suave: #ffe3d2;
+  --color-acento-texto: #9a3a0b; /* texto sobre acento-suave */
+  --color-acento-claro: #f47f3e; /* hover del botón principal (5,6:1 con sobre-acento) */
+  --color-sobre-acento: #192744; /* texto e íconos sobre acento: el blanco no llega a 4.5:1 */
+  /* Botón principal: naranja con texto noche, en todas las secciones (gastos y balances incluidos). */
+  --color-boton: var(--color-acento);
+  --color-boton-hover: var(--color-acento-claro);
+  --color-sobre-boton: var(--color-sobre-acento);
+  /* Sección financiera (gastos y balances), con los tonos de la paleta: gastos en azul, balances en celeste. */
+  --color-finanzas-primario: #204dda;
+  --color-finanzas-fuerte: #1a3dae;
+  --color-finanzas-suave: #e5ebfb;
+  --color-finanzas-medio: #6385e8;
+  --color-balances-primario: #0b5fa8; /* celeste hondo: 6,5:1 sobre blanco */
+  --color-balances-suave: #e3f2fd;
   /* Estados */
   --color-exito: #2d5a2d;
   --color-exito-suave: #e3efe3;
@@ -52,22 +68,85 @@
   --color-error-fondo: #fdecea; /* errorSuave */
   /* Avatares con iniciales (siempre con texto sobre-primario) */
   --color-avatar-1: #b45309;
-  --color-avatar-2: #1d6fb8;
+  --color-avatar-2: #204dda;
   --color-avatar-3: #2e7d4f;
   --color-avatar-4: #6d4aa3;
   --color-avatar-5: #0f766e;
-  --color-avatar-6: #13507f;
+  --color-avatar-6: #1a3dae;
   /* Terceros: atribución de Google Maps (color pedido por Google) */
   --color-atribucion-google: #5e5e5e;
   /* Capas */
-  --color-velo: rgba(15, 37, 55, 0.45);
-  --sombra-elevada: 0 12px 40px rgba(15, 37, 55, 0.25);
-  --sombra-suave: 0 2px 6px rgba(15, 37, 55, 0.18);
+  --color-velo: rgba(25, 39, 68, 0.45);
+  --sombra-elevada: 0 12px 40px rgba(25, 39, 68, 0.25);
+  --sombra-suave: 0 2px 6px rgba(25, 39, 68, 0.18);
   --sombra-pin: rgba(0, 0, 0, 0.33);
   --opacidad-deshabilitado: 0.6;
 
   --fuente-texto: 'Figtree', sans-serif;
   --fuente-titulos: 'Bricolage Grotesque', sans-serif;
+}
+
+/*
+ * Modo oscuro: sigue la configuración del sistema (PC o celular) y del navegador. Mismos roles con otros tonos.
+ * Contrastes medidos (WCAG AA): texto 13,5:1 y texto-suave 7,4:1 sobre superficie; primario 5,8:1. En oscuro,
+ * sobre-primario pasa a noche porque los fondos de color (primario, error, avatares) son claros.
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-fondo: #08090d; /* casi negro */
+    --color-superficie: #151925;
+    --color-superficie-sutil: #20263a;
+    --color-superficie-translucida: rgba(255, 255, 255, 0.08);
+    --color-borde: #2c3450;
+    --color-texto: #f3efe8;
+    --color-texto-suave: #a9b3cc;
+    --color-primario: #7b9bf7;
+    --color-primario-oscuro: #b9c9fb;
+    --color-primario-claro: #1f2d5c;
+    --color-primario-medio: #5b7fe8;
+    --color-sobre-primario: #0d1226;
+    --color-sobre-primario-velo: rgba(255, 255, 255, 0.08);
+    --color-pronostico: #1b2540; /* como el mockup "Pronóstico · B noche" */
+    --color-pronostico-etiqueta: #f2894f; /* naranja del mockup: 5,9:1 sobre la tarjeta */
+    --color-acento-fuerte: #f58a4c;
+    --color-acento-suave: #4a2a1a;
+    --color-acento-texto: #ffb98f;
+    --color-acento-claro: #f58a4c;
+    --color-sobre-acento: #0d1226;
+    --color-finanzas-primario: #7b9bf7;
+    --color-finanzas-fuerte: #b9c9fb;
+    --color-finanzas-suave: #1f2d5c;
+    --color-finanzas-medio: #5b7fe8;
+    --color-balances-primario: #7ccbf8;
+    --color-balances-suave: #12304a;
+    --color-exito: #8fd19e;
+    --color-exito-suave: #173322;
+    --color-advertencia: #f5b36b;
+    --color-advertencia-suave: #3d2a14;
+    --color-error: #f28b82;
+    --color-error-fondo: #3b1a1a;
+    --color-avatar-1: #f5a35b;
+    --color-avatar-2: #7b9bf7;
+    --color-avatar-3: #6cc48f;
+    --color-avatar-4: #b79ae0;
+    --color-avatar-5: #4fc4b8;
+    --color-avatar-6: #a3b8f8;
+    --color-velo: rgba(0, 0, 0, 0.6);
+    --sombra-elevada: 0 12px 40px rgba(0, 0, 0, 0.5);
+    --sombra-suave: 0 2px 6px rgba(0, 0, 0, 0.4);
+  }
+  /* La portada del login sigue siendo azul oscuro, con texto y logo claros */
+  /* (con un selector más específico: estas reglas van antes que las de la portada en el archivo) */
+  .login .login__portada {
+    background: var(--color-primario-claro);
+    color: var(--color-texto);
+  }
+  .login__portada .logo--oscuro .logo__nombre {
+    color: var(--color-texto);
+  }
+  .login__portada .logo--oscuro .logo__punto:not(.logo__punto--libre) {
+    background: var(--color-texto);
+  }
 }
 
 * {
@@ -137,15 +216,15 @@ h2 {
   height: 50px;
   border: none;
   border-radius: 25px;
-  background: var(--color-primario);
-  color: var(--color-sobre-primario);
+  background: var(--color-boton);
+  color: var(--color-sobre-boton);
   font-family: var(--fuente-texto);
   font-weight: 700;
   font-size: 16px;
   cursor: pointer;
 }
 .boton:hover:not(:disabled) {
-  background: var(--color-primario-oscuro);
+  background: var(--color-boton-hover);
 }
 .boton:disabled {
   opacity: var(--opacidad-deshabilitado);
@@ -155,6 +234,7 @@ h2 {
 .boton--peligro,
 .boton--peligro:hover:not(:disabled) {
   background: var(--color-error);
+  color: var(--color-sobre-primario);
 }
 /* Foco visible en todo control con forma de botón */
 .boton:focus-visible,
@@ -227,19 +307,41 @@ h2 {
   font-size: 2rem;
   font-weight: 800;
 }
-.login__logo {
-  width: 64px;
-  height: 64px;
-  border-radius: 20px;
-  background: var(--color-superficie);
-  display: flex;
+/* Logo "El lugar vacío": tamaños en em, relativos al alto del punto (font-size del contenedor) */
+.logo {
+  display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  gap: 0.35em;
+  line-height: 1;
 }
-.login__logo img {
-  width: 50px;
-  height: 48px;
-  object-fit: contain;
+.logo__puntos {
+  display: inline-flex;
+  gap: 0.35em;
+}
+.logo__punto {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: var(--color-primario);
+}
+.logo--oscuro .logo__punto {
+  background: var(--color-sobre-primario);
+}
+.logo .logo__punto--libre {
+  box-sizing: border-box;
+  border: 0.15em dashed var(--color-acento);
+  background: transparent;
+}
+.logo__nombre {
+  font-family: var(--fuente-titulos);
+  font-size: 1.75em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-texto);
+}
+.logo--oscuro .logo__nombre {
+  color: var(--color-sobre-primario);
 }
 .login__lema {
   position: relative;
@@ -347,17 +449,7 @@ h2 {
 .encabezado__marca {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-family: var(--fuente-titulos);
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: var(--color-primario-oscuro);
   text-decoration: none;
-}
-.encabezado__marca img {
-  width: 36px;
-  height: 35px;
-  object-fit: contain;
 }
 .encabezado__perfil {
   display: flex;
@@ -924,15 +1016,37 @@ h2 {
   font-weight: 400;
   font-size: 14px;
 }
-.cupo {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--color-primario-claro);
-  overflow: hidden;
+/* Lugares de la actividad: un punto lleno por lugar ocupado y uno punteado por lugar libre */
+.actividad__lugares {
+  gap: 10px;
 }
-.cupo__relleno {
-  height: 100%;
-  background: var(--color-primario);
+.actividad__lugares-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.actividad__faltan {
+  background: var(--color-acento-suave);
+  color: var(--color-acento-texto);
+  font-weight: 700;
+}
+.lugares {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lugares__punto {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-texto);
+}
+.lugares__punto--libre {
+  box-sizing: border-box;
+  border: 2px dashed var(--color-texto);
+  background: transparent;
 }
 .etiqueta--rol {
   display: inline-flex;
@@ -953,11 +1067,14 @@ h2 {
   line-height: 1.6;
 }
 .actividad__pronostico {
-  background: var(--color-primario-claro);
-  border-color: var(--color-primario-claro);
+  background: var(--color-pronostico);
+  border-color: var(--color-pronostico);
 }
-.actividad__pronostico h2 {
-  color: var(--color-primario-oscuro);
+/* Sobre el celeste solo va --color-texto: texto-suave, primario-oscuro y exito no llegan a 4.5:1 de forma segura */
+.actividad__pronostico h2,
+.actividad__pronostico .texto-suave,
+.actividad__pronostico .actividad__nivel-recomendado {
+  color: var(--color-texto);
 }
 .actividad__pronostico p {
   margin: 0;
@@ -970,54 +1087,53 @@ h2 {
 .actividad__pie-pronostico {
   font-size: 13px;
 }
-/* CU15: tarjeta del pronóstico (semáforo, datos destacados, tendencia y consejo) */
+/* CU15: tarjeta del pronóstico (dato principal, semáforo, tendencia por hora y consejo). Sobre el celeste, solo texto noche. */
 .pronostico__cabecera {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 8px 12px;
+  gap: 4px 12px;
 }
-.pronostico__cabecera h2 {
+.actividad__pronostico .pronostico__cabecera h2 {
   margin: 0;
+  color: var(--color-pronostico-etiqueta);
+  font-family: var(--fuente-texto);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
-.pronostico__semaforo {
-  display: inline-flex;
+.pronostico__hora-actividad {
+  font-size: 14px;
+}
+.pronostico__principal {
+  display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 8px 16px 8px 13px;
-  border-radius: 999px;
-  font-size: 16px;
-  font-weight: 700;
-  white-space: nowrap;
+  gap: 16px;
 }
-.pronostico__semaforo::before {
-  content: '';
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: currentColor;
+.pronostico__icono {
+  font-size: 56px;
+  line-height: 1;
 }
-.pronostico__semaforo--verde {
-  background: var(--color-exito-suave);
-  color: var(--color-exito);
-}
-.pronostico__semaforo--amarillo {
-  background: var(--color-advertencia-suave);
-  color: var(--color-advertencia);
-}
-.pronostico__semaforo--rojo {
-  background: var(--color-error-fondo);
-  color: var(--color-error);
-}
-.actividad__pronostico .pronostico__titular {
+.actividad__pronostico .pronostico__valor {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
   font-family: var(--fuente-titulos);
-  font-size: 1.45rem;
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--color-primario-oscuro);
-  text-wrap: balance;
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1;
 }
+.pronostico__unidad {
+  font-size: 1.5rem;
+}
+.actividad__pronostico .pronostico__descripcion {
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 600;
+}
+/* Los demás datos, cada uno en su recuadro blanco (ahí sí va texto-suave: 5,9:1 sobre blanco) */
 .pronostico__datos {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
@@ -1031,7 +1147,7 @@ h2 {
   border-radius: 12px;
   background: var(--color-superficie);
 }
-.pronostico__valor {
+.pronostico__dato-valor {
   display: flex;
   align-items: baseline;
   gap: 6px;
@@ -1041,36 +1157,73 @@ h2 {
   line-height: 1.1;
   white-space: nowrap;
 }
-.pronostico__unidad {
+.pronostico__dato-unidad {
   font-family: var(--fuente-texto);
   font-size: 14px;
   font-weight: 600;
   color: var(--color-texto-suave);
 }
-.pronostico__etiqueta {
+.pronostico__dato-etiqueta {
   display: block;
   margin-top: 2px;
   font-size: 13px;
   color: var(--color-texto-suave);
 }
-.pronostico__avisos {
+.pronostico__semaforo {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0;
-  padding: 10px 12px 10px 28px;
-  border-radius: 12px;
-  background: var(--color-advertencia-suave);
-  color: var(--color-advertencia);
-  font-weight: 600;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--color-superficie-translucida);
+}
+.pronostico__luces {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--color-semaforo-fondo);
+}
+/* Apagadas: gris, sin su color. Encendida: más grande, en su color brillante y con halo del mismo color */
+.pronostico__luz {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-semaforo-apagada);
+}
+.pronostico__luz--encendida {
+  --color-luz: var(--color-semaforo-verde);
+  width: 22px;
+  height: 22px;
+  margin: 0 2px;
+  background: var(--color-luz);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--color-luz) 35%, transparent),
+    0 0 14px 4px var(--color-luz);
+}
+.pronostico__luz--rojo.pronostico__luz--encendida {
+  --color-luz: var(--color-semaforo-rojo);
+}
+.pronostico__luz--amarillo.pronostico__luz--encendida {
+  --color-luz: var(--color-semaforo-amarillo);
+}
+.pronostico__luz--verde.pronostico__luz--encendida {
+  --color-luz: var(--color-semaforo-verde);
+}
+.actividad__pronostico .pronostico__veredicto {
+  font-size: 17px;
+  font-weight: 800;
+}
+.actividad__pronostico .pronostico__titular {
+  font-size: 14px;
+  line-height: 1.35;
 }
 .pronostico__tendencia {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--color-superficie);
+  gap: 8px;
 }
 .actividad__pronostico .pronostico__tendencia-texto {
   font-weight: 700;
@@ -1084,31 +1237,59 @@ h2 {
   list-style: none;
   text-align: center;
   font-size: 13px;
-  color: var(--color-texto-suave);
 }
-.pronostico__horas b {
-  display: block;
+.pronostico__hora {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 12px;
+}
+.pronostico__hora--actividad {
+  background: var(--color-superficie-translucida);
+}
+.pronostico__hora b {
   font-size: 14px;
-  color: var(--color-texto);
 }
 .pronostico__barra {
   display: flex;
   align-items: flex-end;
-  justify-content: center;
+  width: 8px;
   height: 40px;
-  margin: 4px 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--color-superficie-translucida);
 }
 .pronostico__barra span {
-  width: 55%;
-  border-radius: 6px 6px 2px 2px;
-  background: var(--color-primario-medio);
+  width: 100%;
+  background: var(--color-texto);
+}
+.actividad__pronostico .pronostico__apto {
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+  font-weight: 700;
+}
+.pronostico__avisos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 12px 10px 28px;
+  border-radius: 12px;
+  background: var(--color-advertencia-suave);
+  color: var(--color-advertencia);
+  font-weight: 600;
 }
 .actividad__pronostico .pronostico__consejo {
   padding-top: 10px;
-  border-top: 1px solid var(--color-borde);
+  border-top: 1px solid var(--color-superficie);
 }
 .pronostico__consejo strong {
-  color: var(--color-primario-oscuro);
+  color: var(--color-texto);
 }
 .actividad__error {
   display: flex;
@@ -1670,7 +1851,7 @@ h2 {
 /* La regla global "a:hover" cambia el color del texto: un enlace-botón mantiene el de su variante */
 .boton.enlace-boton,
 .boton.enlace-boton:hover {
-  color: var(--color-sobre-primario);
+  color: var(--color-sobre-boton);
 }
 .boton-secundario.enlace-boton,
 .boton-secundario.enlace-boton:hover {
@@ -1693,10 +1874,6 @@ h2 {
   max-width: 80rem;
   margin: 0 auto;
   padding: 2rem 1.5rem 3rem;
-  display: grid;
-  grid-template-columns: minmax(16rem, 22rem) 1fr;
-  align-items: start;
-  gap: 1.5rem;
 }
 .explorar__contenido {
   display: flex;
@@ -1706,8 +1883,38 @@ h2 {
 }
 .explorar__titulo {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 1.5rem;
+}
+
+/* Búsqueda por nombre o lugar */
+.busqueda {
+  flex: 0 1 26rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--color-borde);
+  border-radius: 23px;
+  background: var(--color-superficie);
+  color: var(--color-texto-suave);
+}
+.busqueda:focus-within {
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 2px var(--color-primario);
+}
+.busqueda input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--fuente-texto);
+  font-size: 15px;
+  color: var(--color-texto);
 }
 .explorar__titulo h1 {
   font-size: 2rem;
@@ -1716,17 +1923,119 @@ h2 {
 .filtros {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-borde);
 }
-.filtros__encabezado {
+.filtros__fila {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
-.filtros__encabezado h2 {
+.filtros__fila--resumen {
+  min-height: 36px;
+}
+.filtros__grupo-en-linea {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.filtros__separador {
+  width: 1px;
+  height: 24px;
+  margin: 0 4px;
+  background: var(--color-borde);
+}
+.filtros__empuje {
+  flex: 1;
+}
+.filtros__sin-filtros {
+  font-size: 14px;
+}
+.filtros__elegidos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.filtro-elegido {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 16px;
+  background: var(--color-primario-claro);
+  color: var(--color-primario-oscuro);
   font-family: var(--fuente-texto);
-  font-size: 1.1rem;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.filtros__orden {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--color-texto-suave);
+}
+.filtros__aviso {
+  margin: 0;
+  font-size: 13px;
+  text-align: right;
+}
+.filtros__orden select {
+  width: auto;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font-family: var(--fuente-texto);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Botón con panel desplegable (Más deportes, departamento, fechas, Más filtros) */
+.desplegable {
+  position: relative;
+}
+.chip--desplegable {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chip--desplegable[data-activo] {
+  border-color: var(--color-primario);
+  background: var(--color-primario-claro);
+  color: var(--color-primario-oscuro);
   font-weight: 700;
+}
+.desplegable__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  min-width: 16rem;
+  max-width: min(22rem, 90vw);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 16px;
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-elevada);
+}
+.desplegable__panel--derecha {
+  left: auto;
+  right: 0;
 }
 .filtros__grupo {
   margin: 0;
@@ -1899,8 +2208,12 @@ h2 {
 }
 
 @media (max-width: 860px) {
-  .explorar {
-    grid-template-columns: 1fr;
+  .busqueda {
+    flex-basis: 100%;
+  }
+  .filtros__separador,
+  .filtros__empuje {
+    display: none;
   }
   .encabezado {
     padding: 12px 1rem;
@@ -2026,7 +2339,8 @@ h2 {
 .actividad-pronostico {
   padding: 16px;
   border-radius: 16px;
-  background: var(--color-primario-claro);
+  background: var(--color-pronostico);
+  color: var(--color-texto);
 }
 .actividad-pronostico p {
   margin-top: 8px;
@@ -2050,10 +2364,6 @@ h2 {
 .actividad-acciones {
   display: grid;
   gap: 12px;
-}
-.actividad-acciones .boton {
-  background: var(--color-acento);
-  color: var(--color-texto);
 }
 .actividad-acciones > button:last-child {
   padding: 12px;
