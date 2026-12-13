@@ -10,7 +10,7 @@ const LUGARES_PARA_URGENCIA = 2;
 
 /**
  * CU08: una actividad de la búsqueda (mockup 3, con mis recomendaciones).
- * Toda la tarjeta lleva al detalle (CU09) por el título; «Sumarme» también, porque la incorporación se confirma allí.
+ * Toda la tarjeta lleva al detalle (CU09) por el título; «Ver actividad» también.
  */
 export function TarjetaActividad({ actividad }: { actividad: ActividadEncontrada }) {
   const { cuposLibres, cupoMaximo, cuposOcupados } = actividad;
@@ -86,7 +86,7 @@ export function TarjetaActividad({ actividad }: { actividad: ActividadEncontrada
           </div>
         )}
         <Link to={rutaDetalle} className="tarjeta-actividad__sumarme">
-          Sumarme
+          Ver actividad
         </Link>
       </div>
     </article>
