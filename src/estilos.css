@@ -240,19 +240,41 @@ h2 {
   font-size: 2rem;
   font-weight: 800;
 }
-.login__logo {
-  width: 64px;
-  height: 64px;
-  border-radius: 20px;
-  background: var(--color-superficie);
-  display: flex;
+/* Logo "El lugar vacío": tamaños en em, relativos al alto del punto (font-size del contenedor) */
+.logo {
+  display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  gap: 0.35em;
+  line-height: 1;
 }
-.login__logo img {
-  width: 50px;
-  height: 48px;
-  object-fit: contain;
+.logo__puntos {
+  display: inline-flex;
+  gap: 0.35em;
+}
+.logo__punto {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: var(--color-primario);
+}
+.logo--oscuro .logo__punto {
+  background: var(--color-sobre-primario);
+}
+.logo .logo__punto--libre {
+  box-sizing: border-box;
+  border: 0.15em dashed var(--color-acento);
+  background: transparent;
+}
+.logo__nombre {
+  font-family: var(--fuente-titulos);
+  font-size: 1.75em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-texto);
+}
+.logo--oscuro .logo__nombre {
+  color: var(--color-sobre-primario);
 }
 .login__lema {
   position: relative;
@@ -360,17 +382,7 @@ h2 {
 .encabezado__marca {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-family: var(--fuente-titulos);
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: var(--color-primario-oscuro);
   text-decoration: none;
-}
-.encabezado__marca img {
-  width: 36px;
-  height: 35px;
-  object-fit: contain;
 }
 .encabezado__perfil {
   display: flex;

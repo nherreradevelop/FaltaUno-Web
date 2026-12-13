@@ -1,3 +1,4 @@
+import { LogoFaltaUno } from './LogoFaltaUno';
 import { Link, NavLink } from 'react-router';
 import { useSesion } from '../sesion/SesionContexto';
 import { Avatar } from './Avatar';
@@ -18,8 +19,7 @@ export function Encabezado() {
     <header className="encabezado">
       <div className="encabezado__izquierda">
         <Link to="/" className="encabezado__marca">
-          <img src="/logo-faltauno.png" alt="" />
-          FaltaUno
+          <LogoFaltaUno />
         </Link>
         <nav className="encabezado__navegacion" aria-label="Principal">
           <NavLink to="/" end className="encabezado__enlace">
