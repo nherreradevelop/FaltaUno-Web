@@ -23,8 +23,8 @@ export function TarjetaDePronostico({ tarjeta, horaActividad, aptoPara }: PropsT
         <h2 id="titulo-pronostico">Pronóstico para la actividad</h2>
         <span className="pronostico__hora-actividad">a las {horaActividad}</span>
       </div>
-      {datoPrincipal && <DatoPrincipal dato={datoPrincipal} otrosDatos={otrosDatos} />}
       <Semaforo tarjeta={tarjeta} />
+      {datoPrincipal && <DatoPrincipal dato={datoPrincipal} otrosDatos={otrosDatos} />}
       {tarjeta.mejorHorario && <MejorHorarioSugerido mejorHorario={tarjeta.mejorHorario} horaActividad={horaActividad} />}
       {aptoPara && <p className="pronostico__apto">{aptoPara}</p>}
       {tarjeta.avisos.length > 0 && (
