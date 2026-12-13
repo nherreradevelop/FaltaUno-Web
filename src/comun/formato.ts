@@ -77,6 +77,17 @@ export function formatearValoracionDelOrganizador(valoracionPromedio: number | n
   return valoracionPromedio === null ? 'Sin valoraciones' : `★ ${formatearValoracion(valoracionPromedio)}`;
 }
 
+/** "Falta 1", "Faltan 3" (CU08 y CU09). */
+export function textoDeCuantosFaltan(libres: number): string {
+  if (libres === 1) return 'Falta 1';
+  return `Faltan ${libres}`;
+}
+
+/** Valoración con una cifra decimal para las tarjetas: "4,3". */
+export function formatearValoracionCorta(valoracion: number): string {
+  return valoracion.toFixed(1).replace('.', ',');
+}
+
 /** CU08: "1 lugar libre", "4 lugares libres". */
 export function formatearCuposLibres(cuposLibres: number): string {
   return cuposLibres === 1 ? '1 lugar libre' : `${cuposLibres} lugares libres`;
