@@ -379,14 +379,32 @@ function AvisoDeEstado({ actividad }: { actividad: DetalleActividad }) {
   return null;
 }
 
+/** CU15: el workflow C de n8n pide el pronóstico de las actividades programadas que empiezan dentro de una semana. */
+const DIAS_ANTES_DEL_PRONOSTICO = 7;
+const MS_POR_DIA = 24 * 60 * 60 * 1000;
+
+/** CU15: la actividad está programada y todavía no entró en el plazo en que n8n pide su pronóstico. */
+function faltaParaElPronostico(actividad: DetalleActividad, ahora: Date = new Date()): boolean {
+  const milisegundosHastaElInicio = new Date(actividad.fechaHoraInicio).getTime() - ahora.getTime();
+  return actividad.estado === 'programada' && milisegundosHastaElInicio > DIAS_ANTES_DEL_PRONOSTICO * MS_POR_DIA;
+}
+
 /**
- * CU09 FP paso 2 y CU15: información ambiental disponible. Sin información no se muestra nada (aparece cuando n8n
- * termina de generarlo). Con tarjeta muestra semáforo, datos y consejo; los informes viejos siguen como texto.
+ * CU09 FP paso 2 y CU15: información ambiental disponible. Si la actividad empieza en más de una semana, avisa cuándo
+ * va a aparecer; si no, sin información no se muestra nada (aparece cuando n8n termina de generarlo). Con tarjeta
+ * muestra semáforo, datos y consejo; los informes viejos siguen como texto.
  */
 function Pronostico({ actividad }: { actividad: DetalleActividad }) {
   const { pronostico } = actividad;
-  // Mientras n8n no generó el pronóstico, la tarjeta no se muestra
-  if (pronostico === null) return null;
+  if (pronostico === null) {
+    if (!faltaParaElPronostico(actividad)) return null;
+    return (
+      <section className="tarjeta actividad__pronostico" aria-labelledby="titulo-pronostico">
+        <h2 id="titulo-pronostico">Pronóstico para la actividad</h2>
+        <p>Aún no hay información del clima para este día. Va a aparecer una semana antes de la fecha de inicio.</p>
+      </section>
+    );
+  }
   if (pronostico.tarjeta) {
     return (
       <section className="tarjeta actividad__pronostico" aria-labelledby="titulo-pronostico">
