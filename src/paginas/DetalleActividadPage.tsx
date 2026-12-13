@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { obtenerDetalleDeActividad } from '../api/actividades';
 import type { DetalleActividad, NivelActividad } from '../api/tipos';
-import { formatearDia, formatearFechaHora, formatearHora, formatearMonto } from '../comun/formato';
+import { formatearDia, formatearFechaHora, formatearHora, formatearMonto, textoDeCuantosFaltan } from '../comun/formato';
 import { Avatar } from '../componentes/Avatar';
 import { FormularioUnirse, type ResultadoAlUnirse } from '../componentes/FormularioUnirse';
 import { GastosDeActividad } from '../componentes/GastosDeActividad';
@@ -314,12 +314,6 @@ function LugaresDeLaActividad({ actividad }: { actividad: DetalleActividad }) {
       </div>
     </div>
   );
-}
-
-/** "Falta 1", "Faltan 3". */
-function textoDeCuantosFaltan(libres: number): string {
-  if (libres === 1) return 'Falta 1';
-  return `Faltan ${libres}`;
 }
 
 /** Lo que decide si me uno: cuándo, si hay lugar y cuánto sale el traslado. */

@@ -2175,46 +2175,131 @@ h2 {
 }
 
 .tarjeta-actividad {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  transition: border-color 0.15s ease;
 }
-.tarjeta-actividad__etiquetas {
+/* Toda la tarjeta lleva al detalle: el título cubre la tarjeta entera y lo de adentro va por encima. */
+.tarjeta-actividad__enlace {
+  color: inherit;
+  text-decoration: none;
+}
+.tarjeta-actividad__enlace::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.tarjeta-actividad__cabecera,
+.tarjeta-actividad__pie,
+.tarjeta-actividad__organizador,
+.tarjeta-actividad__sumarme {
+  position: relative;
+  z-index: 1;
+}
+.tarjeta-actividad__cabecera {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: 8px;
 }
+.tarjeta-actividad__deporte {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--color-primario-claro);
+  color: var(--color-primario-oscuro);
+  font-weight: 700;
+  font-size: 15px;
+}
+.tarjeta-actividad__faltan {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-acento-suave);
+  color: var(--color-acento-texto);
+  font-weight: 700;
+  font-size: 14px;
+}
+/* Solo cuando falta poco: el naranja se intensifica. */
+.tarjeta-actividad__faltan--urgente {
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+}
 .tarjeta-actividad__nombre {
+  margin: 0;
   font-size: 1.35rem;
 }
-.tarjeta-actividad__organizador {
+.tarjeta-actividad__lugar {
   margin: 0;
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
+  gap: 6px;
+}
+.tarjeta-actividad__etiquetas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+.tarjeta-actividad__lugares {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
   font-size: 15px;
+}
+.tarjeta-actividad__pie {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-borde);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tarjeta-actividad__organizador {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 15px;
+}
+.tarjeta-actividad__nombre-organizador {
+  font-weight: 700;
 }
 .tarjeta-actividad__valoracion {
   color: var(--color-texto-suave);
   font-weight: 600;
 }
-.tarjeta-actividad__pie {
-  margin-top: auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.tarjeta-actividad__detalle {
-  margin-left: auto;
-  height: 36px;
-  font-size: 14px;
+.tarjeta-actividad__sumarme {
+  height: 40px;
+  padding: 0 22px;
   display: inline-flex;
   align-items: center;
+  border-radius: 999px;
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+  font-weight: 700;
   text-decoration: none;
+  transition: background 0.15s ease;
+}
+/* Al pasar el mouse, la tarjeta se pone azul como el botón «Sumarme». */
+.tarjeta-actividad:hover,
+.tarjeta-actividad:focus-within {
+  border-color: var(--color-primario);
+}
+.tarjeta-actividad:hover .tarjeta-actividad__sumarme,
+.tarjeta-actividad__sumarme:hover {
+  background: var(--color-primario-oscuro);
 }
 .etiqueta--organizador {
   background: var(--color-acento-suave);

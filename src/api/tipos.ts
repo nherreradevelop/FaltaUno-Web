@@ -72,6 +72,8 @@ export interface ActividadEncontrada {
   fechaHoraInicio: string;
   departamento: string;
   nivel: NivelActividad;
+  cupoMaximo: number;
+  cuposOcupados: number;
   cuposLibres: number;
   /** null si el organizador cerró su cuenta. */
   organizador: OrganizadorEncontrado | null;
