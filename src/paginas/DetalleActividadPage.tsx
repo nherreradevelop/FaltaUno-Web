@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { obtenerDetalleDeActividad } from '../api/actividades';
 import type { DetalleActividad, NivelActividad } from '../api/tipos';
-import { formatearDia, formatearFechaHora, formatearHora, formatearMonto } from '../comun/formato';
+import { formatearDia, formatearFechaHora, formatearHora, formatearMonto, textoDeCuantosFaltan } from '../comun/formato';
 import { Avatar } from '../componentes/Avatar';
 import { FormularioUnirse, type ResultadoAlUnirse } from '../componentes/FormularioUnirse';
 import { GastosDeActividad } from '../componentes/GastosDeActividad';
@@ -316,12 +316,6 @@ function LugaresDeLaActividad({ actividad }: { actividad: DetalleActividad }) {
   );
 }
 
-/** "Falta 1", "Faltan 3". */
-function textoDeCuantosFaltan(libres: number): string {
-  if (libres === 1) return 'Falta 1';
-  return `Faltan ${libres}`;
-}
-
 /** Lo que decide si me uno: cuándo, si hay lugar y cuánto sale el traslado. */
 function Resumen({ actividad }: { actividad: DetalleActividad }) {
   return (
@@ -408,7 +402,9 @@ function Pronostico({ actividad }: { actividad: DetalleActividad }) {
     return (
       <section className="tarjeta actividad__pronostico" aria-labelledby="titulo-pronostico">
         <h2 id="titulo-pronostico">Pronóstico para la actividad</h2>
-        <p>Aún no hay información del clima para este día. Va a aparecer una semana antes de la fecha de inicio.</p>
+        <p>
+          Todavía no hay pronóstico para este día. Aparecerá <strong>una semana antes</strong> de la fecha de inicio.
+        </p>
       </section>
     );
   }
