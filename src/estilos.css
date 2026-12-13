@@ -48,17 +48,17 @@
   --color-acento-texto: #9a3a0b; /* texto sobre acento-suave */
   --color-acento-claro: #f47f3e; /* hover del botón principal (5,6:1 con sobre-acento) */
   --color-sobre-acento: #192744; /* texto e íconos sobre acento: el blanco no llega a 4.5:1 */
-  /* Botón principal: naranja con texto noche. Las secciones financieras lo cambian por su color. */
+  /* Botón principal: naranja con texto noche, en todas las secciones (gastos y balances incluidos). */
   --color-boton: var(--color-acento);
   --color-boton-hover: var(--color-acento-claro);
   --color-sobre-boton: var(--color-sobre-acento);
-  /* Variante verde agua para la sección financiera. */
-  --color-finanzas-primario: #197d87;
-  --color-finanzas-fuerte: #125763;
-  --color-finanzas-suave: #d4efed;
-  --color-finanzas-medio: #6ec6c7;
-  --color-balances-primario: #24755d;
-  --color-balances-suave: #e0f1e7;
+  /* Sección financiera (gastos y balances), con los tonos de la paleta: gastos en azul, balances en celeste. */
+  --color-finanzas-primario: #204dda;
+  --color-finanzas-fuerte: #1a3dae;
+  --color-finanzas-suave: #e5ebfb;
+  --color-finanzas-medio: #6385e8;
+  --color-balances-primario: #0b5fa8; /* celeste hondo: 6,5:1 sobre blanco */
+  --color-balances-suave: #e3f2fd;
   /* Estados */
   --color-exito: #2d5a2d;
   --color-exito-suave: #e3efe3;
@@ -113,12 +113,12 @@
     --color-acento-texto: #ffb98f;
     --color-acento-claro: #f58a4c;
     --color-sobre-acento: #0d1226;
-    --color-finanzas-primario: #4fb8c1;
-    --color-finanzas-fuerte: #8ed6db;
-    --color-finanzas-suave: #133b41;
-    --color-finanzas-medio: #2e8f96;
-    --color-balances-primario: #5cc39f;
-    --color-balances-suave: #15382c;
+    --color-finanzas-primario: #7b9bf7;
+    --color-finanzas-fuerte: #b9c9fb;
+    --color-finanzas-suave: #1f2d5c;
+    --color-finanzas-medio: #5b7fe8;
+    --color-balances-primario: #7ccbf8;
+    --color-balances-suave: #12304a;
     --color-exito: #8fd19e;
     --color-exito-suave: #173322;
     --color-advertencia: #f5b36b;
@@ -2397,9 +2397,6 @@ h2 {
   --color-primario-oscuro: var(--color-finanzas-fuerte);
   --color-primario-claro: var(--color-finanzas-suave);
   --color-primario-medio: var(--color-finanzas-medio);
-  --color-boton: var(--color-finanzas-primario);
-  --color-boton-hover: var(--color-finanzas-fuerte);
-  --color-sobre-boton: var(--color-sobre-primario);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
@@ -2512,18 +2509,12 @@ h2 {
   --color-primario-oscuro: var(--color-acento-texto);
   --color-primario-claro: var(--color-acento-suave);
   --color-primario-medio: var(--color-acento);
-  --color-boton: var(--color-acento);
-  --color-boton-hover: var(--color-acento-claro);
-  --color-sobre-boton: var(--color-sobre-acento);
 }
 .gastos__balances {
   --color-primario: var(--color-balances-primario);
   --color-primario-oscuro: var(--color-balances-primario);
   --color-primario-claro: var(--color-balances-suave);
   --color-primario-medio: var(--color-balances-primario);
-  --color-boton: var(--color-balances-primario);
-  --color-boton-hover: var(--color-balances-primario);
-  --color-sobre-boton: var(--color-sobre-primario);
   gap: 16px;
 }
 .gastos__balances > h3 {
