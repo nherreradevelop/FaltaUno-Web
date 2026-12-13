@@ -402,7 +402,7 @@ function Pronostico({ actividad }: { actividad: DetalleActividad }) {
     return (
       <section className="tarjeta actividad__pronostico" aria-labelledby="titulo-pronostico">
         <h2 id="titulo-pronostico">Pronóstico para la actividad</h2>
-        <p>Aún no hay información del clima para este día. Va a aparecer una semana antes de la fecha de inicio.</p>
+        <p>Todavía no hay pronóstico para este día. Aparecerá una semana antes de la fecha de inicio.</p>
       </section>
     );
   }
