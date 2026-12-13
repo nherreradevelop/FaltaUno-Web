@@ -15,6 +15,8 @@ export interface RespuestaLogin {
 export interface Deporte {
   id: number;
   nombre: string;
+  /** Clave del ícono (columna deporte.icono de la API); null: ícono genérico. */
+  icono?: string | null;
 }
 
 /** CU04 A1 / RN1: información pública del perfil de otro usuario. */
