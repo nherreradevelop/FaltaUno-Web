@@ -160,13 +160,13 @@ export function ExplorarPage() {
   );
 }
 
-/** Una sección propia (organizando, unido) solo se muestra si tiene actividades, o un error para reintentar. */
+/** La sección propia (unido) solo se muestra si tiene actividades, o un error para reintentar. */
 function tieneQueMostrarse(resultado: ResultadoDeGrupo): boolean {
   return resultado.actividades.length > 0 || resultado.error !== null;
 }
 
 /**
- * CU08: las tres secciones del dashboard. Hasta que respondan las dos propias se muestra un esqueleto,
+ * CU08: las secciones del dashboard (unido y otras). Hasta que responda la propia se muestra un esqueleto,
  * así no aparecen después y empujan hacia abajo la lista que el usuario ya estaba mirando.
  */
 function SeccionesDelDashboard({
@@ -176,11 +176,10 @@ function SeccionesDelDashboard({
   filtrosAplicados: FiltrosDeBusqueda | null;
   ubicacion: UbicacionDelUsuario | null;
 }) {
-  const organizando = useActividadesPorGrupo('gestionando', FILTROS_INICIALES, ubicacion);
   const unido = useActividadesPorGrupo('unido', FILTROS_INICIALES, ubicacion);
   const otras = useActividadesPorGrupo('otras', filtrosAplicados, ubicacion);
 
-  const propiasListas = terminoLaPrimeraCarga(organizando) && terminoLaPrimeraCarga(unido);
+  const propiasListas = terminoLaPrimeraCarga(unido);
   if (!propiasListas) {
     return <EsqueletoDeActividades cantidad={3} />;
   }
@@ -188,9 +187,6 @@ function SeccionesDelDashboard({
   return (
     <>
       {otras.hayIniciadasHoy && <BannerActividadesHoy />}
-      {tieneQueMostrarse(organizando) && (
-        <ResultadosDeBusqueda id="organizando" titulo="Actividades que estás organizando" resultado={organizando} />
-      )}
       {tieneQueMostrarse(unido) && <ResultadosDeBusqueda id="unido" titulo="Actividades a las que te uniste" resultado={unido} />}
       <ResultadosDeBusqueda id="otras" titulo="Actividades que podrían interesarte" resultado={otras} sugerirCrear />
     </>
