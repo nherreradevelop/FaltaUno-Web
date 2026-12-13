@@ -15,6 +15,7 @@
  * Ningún color se escribe a mano fuera de este bloque. Un color nuevo entra por PR, en web y mobile a la vez.
  */
 :root {
+  color-scheme: light dark;
   /* Neutros */
   --color-fondo: #fff7ed;
   --color-superficie: #ffffff; /* tarjetas, inputs, menús */
@@ -34,6 +35,8 @@
   /* Pronóstico (CU15): fondo celeste de la tarjeta del clima, siempre con texto --color-texto (8,3:1) */
   --color-pronostico: #7ccbf8;
   /* Luces del semáforo del pronóstico, saturadas para que brillen: solo sobre el fondo --color-texto; el veredicto va en texto */
+  --color-semaforo-fondo: #192744; /* cápsula del semáforo y luces apagadas: iguales en los dos modos */
+  --color-semaforo-apagada: #5b6480;
   --color-semaforo-rojo: #ff3b30;
   --color-semaforo-amarillo: #ffd60a;
   --color-semaforo-verde: #30d158;
@@ -80,6 +83,68 @@
 
   --fuente-texto: 'Figtree', sans-serif;
   --fuente-titulos: 'Bricolage Grotesque', sans-serif;
+}
+
+/*
+ * Modo oscuro: sigue la configuración del sistema (PC o celular) y del navegador. Mismos roles con otros tonos.
+ * Contrastes medidos (WCAG AA): texto 13,5:1 y texto-suave 7,4:1 sobre superficie; primario 5,8:1. En oscuro,
+ * sobre-primario pasa a noche porque los fondos de color (primario, error, avatares) son claros.
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-fondo: #0d1226;
+    --color-superficie: #1a2340;
+    --color-superficie-sutil: #252f50;
+    --color-superficie-translucida: rgba(255, 255, 255, 0.08);
+    --color-borde: #34406a;
+    --color-texto: #f3efe8;
+    --color-texto-suave: #a9b3cc;
+    --color-primario: #7b9bf7;
+    --color-primario-oscuro: #b9c9fb;
+    --color-primario-claro: #1f2d5c;
+    --color-primario-medio: #5b7fe8;
+    --color-sobre-primario: #0d1226;
+    --color-sobre-primario-velo: rgba(255, 255, 255, 0.08);
+    --color-pronostico: #1e4468;
+    --color-acento-fuerte: #f58a4c;
+    --color-acento-suave: #4a2a1a;
+    --color-acento-texto: #ffb98f;
+    --color-acento-claro: #f58a4c;
+    --color-sobre-acento: #0d1226;
+    --color-finanzas-primario: #4fb8c1;
+    --color-finanzas-fuerte: #8ed6db;
+    --color-finanzas-suave: #133b41;
+    --color-finanzas-medio: #2e8f96;
+    --color-balances-primario: #5cc39f;
+    --color-balances-suave: #15382c;
+    --color-exito: #8fd19e;
+    --color-exito-suave: #173322;
+    --color-advertencia: #f5b36b;
+    --color-advertencia-suave: #3d2a14;
+    --color-error: #f28b82;
+    --color-error-fondo: #3b1a1a;
+    --color-avatar-1: #f5a35b;
+    --color-avatar-2: #7b9bf7;
+    --color-avatar-3: #6cc48f;
+    --color-avatar-4: #b79ae0;
+    --color-avatar-5: #4fc4b8;
+    --color-avatar-6: #a3b8f8;
+    --color-velo: rgba(0, 0, 0, 0.6);
+    --sombra-elevada: 0 12px 40px rgba(0, 0, 0, 0.5);
+    --sombra-suave: 0 2px 6px rgba(0, 0, 0, 0.4);
+  }
+  /* La portada del login sigue siendo azul oscuro, con texto y logo claros */
+  /* (con un selector más específico: estas reglas van antes que las de la portada en el archivo) */
+  .login .login__portada {
+    background: var(--color-primario-claro);
+    color: var(--color-texto);
+  }
+  .login__portada .logo--oscuro .logo__nombre {
+    color: var(--color-texto);
+  }
+  .login__portada .logo--oscuro .logo__punto:not(.logo__punto--libre) {
+    background: var(--color-texto);
+  }
 }
 
 * {
@@ -1116,14 +1181,14 @@ h2 {
   gap: 8px;
   padding: 6px 10px;
   border-radius: 999px;
-  background: var(--color-texto);
+  background: var(--color-semaforo-fondo);
 }
 /* Apagadas: gris, sin su color. Encendida: más grande, en su color brillante y con halo del mismo color */
 .pronostico__luz {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--color-texto-suave);
+  background: var(--color-semaforo-apagada);
 }
 .pronostico__luz--encendida {
   --color-luz: var(--color-semaforo-verde);
