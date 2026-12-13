@@ -34,6 +34,7 @@
   --color-sobre-primario-velo: rgba(255, 255, 255, 0.14); /* etiquetas sobre la portada azul del login */
   /* Pronóstico (CU15): fondo celeste de la tarjeta del clima, siempre con texto --color-texto (8,3:1) */
   --color-pronostico: #7ccbf8;
+  --color-pronostico-etiqueta: var(--color-texto); /* título de la tarjeta del pronóstico */
   /* Luces del semáforo del pronóstico, saturadas para que brillen: solo sobre el fondo --color-texto; el veredicto va en texto */
   --color-semaforo-fondo: #192744; /* cápsula del semáforo y luces apagadas: iguales en los dos modos */
   --color-semaforo-apagada: #5b6480;
@@ -105,7 +106,8 @@
     --color-primario-medio: #5b7fe8;
     --color-sobre-primario: #0d1226;
     --color-sobre-primario-velo: rgba(255, 255, 255, 0.08);
-    --color-pronostico: #1e4468;
+    --color-pronostico: #1b2540; /* como el mockup "Pronóstico · B noche" */
+    --color-pronostico-etiqueta: #f2894f; /* naranja del mockup: 5,9:1 sobre la tarjeta */
     --color-acento-fuerte: #f58a4c;
     --color-acento-suave: #4a2a1a;
     --color-acento-texto: #ffb98f;
@@ -1095,6 +1097,7 @@ h2 {
 }
 .actividad__pronostico .pronostico__cabecera h2 {
   margin: 0;
+  color: var(--color-pronostico-etiqueta);
   font-family: var(--fuente-texto);
   font-size: 14px;
   font-weight: 800;
