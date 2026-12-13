@@ -92,11 +92,11 @@
  */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-fondo: #0d1226;
-    --color-superficie: #1a2340;
-    --color-superficie-sutil: #252f50;
+    --color-fondo: #08090d; /* casi negro */
+    --color-superficie: #151925;
+    --color-superficie-sutil: #20263a;
     --color-superficie-translucida: rgba(255, 255, 255, 0.08);
-    --color-borde: #34406a;
+    --color-borde: #2c3450;
     --color-texto: #f3efe8;
     --color-texto-suave: #a9b3cc;
     --color-primario: #7b9bf7;
