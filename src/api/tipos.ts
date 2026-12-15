@@ -252,3 +252,21 @@ export interface ResultadoDeIniciadas {
   pagina: number;
   hayMas: boolean;
 }
+
+/** CU14: estados vigentes de "Mis actividades". */
+export type EstadoVigente = 'programada' | 'iniciada';
+
+/** CU14 FP: actividad propia vigente; el plazo de gastos solo viene en las iniciadas. Cupos como en Explorar. */
+export interface ActividadPropia extends Omit<ActividadIniciada, 'estado' | 'fechaLimiteGastos'> {
+  estado: EstadoVigente;
+  fechaLimiteGastos: string | null;
+  cupoMaximo: number;
+  cuposOcupados: number;
+  cuposLibres: number;
+}
+
+export interface ResultadoDeMisActividades {
+  actividades: ActividadPropia[];
+  pagina: number;
+  hayMas: boolean;
+}

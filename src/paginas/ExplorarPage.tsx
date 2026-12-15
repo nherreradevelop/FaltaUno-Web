@@ -3,14 +3,13 @@ import { useLocation } from 'react-router';
 import { listarDepartamentos } from '../api/actividades';
 import { listarDeportes } from '../api/deportes';
 import type { Deporte, FiltrosDeBusqueda, UbicacionDelUsuario } from '../api/tipos';
-import { FILTROS_INICIALES } from '../comun/filtrosDeSesion';
 import { useFiltrosDeSesion } from '../sesion/useFiltrosDeSesion';
 import { obtenerUbicacion } from '../comun/ubicacion';
 import { CampoDeBusqueda, FiltrosDeActividades, type ErroresDeFiltros } from '../componentes/FiltrosDeActividades';
 import { EsqueletoDeActividades } from '../componentes/EsqueletoDeActividades';
 import { ResultadosDeBusqueda } from '../componentes/ResultadosDeBusqueda';
 import { BannerActividadesHoy } from '../componentes/BannerActividadesHoy';
-import { terminoLaPrimeraCarga, useActividadesPorGrupo, type ResultadoDeGrupo } from '../comun/useActividadesPorGrupo';
+import { useActividadesPorGrupo } from '../comun/useActividadesPorGrupo';
 import { mensajeFallaDeFiltros } from './mensajesExplorar';
 
 // Espera tras el último cambio de filtro antes de buscar, para no pedir una lista por cada tecla del campo numérico
@@ -160,14 +159,9 @@ export function ExplorarPage() {
   );
 }
 
-/** La sección propia (unido) solo se muestra si tiene actividades, o un error para reintentar. */
-function tieneQueMostrarse(resultado: ResultadoDeGrupo): boolean {
-  return resultado.actividades.length > 0 || resultado.error !== null;
-}
-
 /**
- * CU08: las secciones del dashboard (unido y otras). Hasta que responda la propia se muestra un esqueleto,
- * así no aparecen después y empujan hacia abajo la lista que el usuario ya estaba mirando.
+ * CU08: Explorar muestra solo actividades para descubrir. Las que organizás o a las que te uniste no aparecen acá
+ * (grupo "otras" las excluye): están en Mis actividades, en "Próximas actividades".
  */
 function SeccionesDelDashboard({
   filtrosAplicados,
@@ -176,18 +170,11 @@ function SeccionesDelDashboard({
   filtrosAplicados: FiltrosDeBusqueda | null;
   ubicacion: UbicacionDelUsuario | null;
 }) {
-  const unido = useActividadesPorGrupo('unido', FILTROS_INICIALES, ubicacion);
   const otras = useActividadesPorGrupo('otras', filtrosAplicados, ubicacion);
-
-  const propiasListas = terminoLaPrimeraCarga(unido);
-  if (!propiasListas) {
-    return <EsqueletoDeActividades cantidad={3} />;
-  }
 
   return (
     <>
       {otras.hayIniciadasHoy && <BannerActividadesHoy />}
-      {tieneQueMostrarse(unido) && <ResultadosDeBusqueda id="unido" titulo="Actividades a las que te uniste" resultado={unido} />}
       <ResultadosDeBusqueda id="otras" titulo="Actividades que podrían interesarte" resultado={otras} sugerirCrear />
     </>
   );

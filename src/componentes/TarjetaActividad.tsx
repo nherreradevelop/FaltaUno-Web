@@ -1,21 +1,16 @@
 import { Link } from 'react-router';
 import type { ActividadEncontrada } from '../api/tipos';
-import { formatearCuposLibres, formatearFechaHoraCorta, formatearValoracionCorta, textoDeCuantosFaltan } from '../comun/formato';
+import { formatearFechaHoraCorta, formatearValoracionCorta } from '../comun/formato';
 import { ETIQUETA_NIVEL } from '../paginas/mensajesExplorar';
 import { Avatar } from './Avatar';
+import { EtiquetaFaltan, LugaresDeActividad } from './CuposDeActividad';
 import { IconoDeporte } from './IconoDeporte';
-
-/** Desde cuántos lugares libres el "Faltan" se pinta fuerte (1 o 2, como en el detalle). */
-const LUGARES_PARA_URGENCIA = 2;
 
 /**
  * CU08: una actividad de la búsqueda (mockup 3, con mis recomendaciones).
  * Toda la tarjeta lleva al detalle (CU09) por el título; «Ver actividad» también.
  */
 export function TarjetaActividad({ actividad }: { actividad: ActividadEncontrada }) {
-  const { cuposLibres, cupoMaximo, cuposOcupados } = actividad;
-  const ocupados = Math.min(cuposOcupados, cupoMaximo);
-  const urgente = cuposLibres > 0 && cuposLibres <= LUGARES_PARA_URGENCIA;
   const rutaDetalle = `/actividades/${encodeURIComponent(actividad.id)}`;
 
   return (
@@ -25,13 +20,7 @@ export function TarjetaActividad({ actividad }: { actividad: ActividadEncontrada
           <IconoDeporte clave={actividad.deporte.icono} />
           {actividad.deporte.nombre}
         </span>
-        {cuposLibres > 0 && (
-          <span
-            className={urgente ? 'tarjeta-actividad__faltan tarjeta-actividad__faltan--urgente' : 'tarjeta-actividad__faltan'}
-          >
-            {textoDeCuantosFaltan(cuposLibres)}
-          </span>
-        )}
+        <EtiquetaFaltan cuposLibres={actividad.cuposLibres} />
       </div>
 
       <h3 className="tarjeta-actividad__nombre">
@@ -58,20 +47,11 @@ export function TarjetaActividad({ actividad }: { actividad: ActividadEncontrada
         )}
       </ul>
 
-      <div
-        className="tarjeta-actividad__lugares"
-        role="img"
-        aria-label={`${ocupados} de ${cupoMaximo} lugares ocupados. ${formatearCuposLibres(cuposLibres)}`}
-      >
-        <div className="lugares">
-          {Array.from({ length: cupoMaximo }, (_, indice) => (
-            <span key={indice} className={indice < ocupados ? 'lugares__punto' : 'lugares__punto lugares__punto--libre'} />
-          ))}
-        </div>
-        <span className="texto-suave">
-          {ocupados} de {cupoMaximo} van
-        </span>
-      </div>
+      <LugaresDeActividad
+        cupoMaximo={actividad.cupoMaximo}
+        cuposOcupados={actividad.cuposOcupados}
+        cuposLibres={actividad.cuposLibres}
+      />
 
       <div className="tarjeta-actividad__pie">
         {actividad.organizador && (
