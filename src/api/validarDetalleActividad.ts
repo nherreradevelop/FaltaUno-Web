@@ -120,6 +120,7 @@ export function esDetalleDeActividad(valor: unknown): valor is DetalleActividad 
     esPronostico(valor.pronostico) &&
     ['organizador', 'participante', 'ninguno'].includes(String(valor.miRol)) &&
     Array.isArray(valor.opciones) &&
-    valor.opciones.every((opcion) => typeof opcion === 'string' && Object.hasOwn(OPCIONES, opcion))
+    valor.opciones.every((opcion) => typeof opcion === 'string' && Object.hasOwn(OPCIONES, opcion)) &&
+    (valor.silenciada === null || typeof valor.silenciada === 'boolean')
   );
 }

@@ -4,10 +4,11 @@ import { obtenerDetalleDeActividad } from '../api/actividades';
 import type { DetalleActividad, NivelActividad } from '../api/tipos';
 import { formatearDia, formatearFechaHora, formatearHora, formatearMonto, textoDeCuantosFaltan } from '../comun/formato';
 import { Avatar } from '../componentes/Avatar';
+import { BotonDeSilencio, useSilencioDeActividad, type SilencioDeActividad } from '../componentes/BotonDeSilencio';
 import { FormularioUnirse, type ResultadoAlUnirse } from '../componentes/FormularioUnirse';
 import { GastosDeActividad } from '../componentes/GastosDeActividad';
 import { LimiteDeError } from '../componentes/LimiteDeError';
-import { IconoCompartir, IconoMasOpciones, IconoSilenciar, IconoTilde } from '../componentes/Iconos';
+import { IconoCompartir, IconoMasOpciones, IconoTilde } from '../componentes/Iconos';
 import { IconoDeporte } from '../componentes/IconoDeporte';
 import { MapaDelRecorrido } from '../componentes/MapaDelRecorrido';
 import { TarjetaDePronostico } from '../componentes/TarjetaDePronostico';
@@ -74,6 +75,8 @@ function PantallaDetalle({ actividadId }: { actividadId: string }) {
   const [aviso, setAviso] = useState<AvisoDeIncorporacion>(null);
   /** Cambia al recargar después de unirse: vuelve a montar el detalle para que pida de nuevo los participantes. */
   const [version, setVersion] = useState(0);
+  // CU20: silenciar o reactivar las notificaciones, a partir de lo que trajo el detalle (FP paso 2)
+  const silencio = useSilencioDeActividad(actividadId, estado.tipo === 'listo' ? estado.actividad.silenciada : null);
 
   useEffect(() => {
     // Si el usuario sale de la pantalla antes de que llegue la respuesta, se descarta
@@ -124,6 +127,14 @@ function PantallaDetalle({ actividadId }: { actividadId: string }) {
           {aviso.mensaje}
         </p>
       )}
+      {silencio.aviso && (
+        <p
+          className={silencio.aviso.tipo === 'exito' ? 'aviso-info' : 'aviso-error'}
+          role={silencio.aviso.tipo === 'exito' ? 'status' : 'alert'}
+        >
+          {silencio.aviso.mensaje}
+        </p>
+      )}
       {estado.tipo === 'cargando' && <EsqueletoDeCarga />}
 
       {estado.tipo === 'falla' && (
@@ -136,7 +147,12 @@ function PantallaDetalle({ actividadId }: { actividadId: string }) {
       )}
 
       {estado.tipo === 'listo' && (
-        <DetalleDeLaActividad key={version} actividad={estado.actividad} alTerminarIncorporacion={alTerminarIncorporacion} />
+        <DetalleDeLaActividad
+          key={version}
+          actividad={estado.actividad}
+          silencio={silencio}
+          alTerminarIncorporacion={alTerminarIncorporacion}
+        />
       )}
     </main>
   );
@@ -195,10 +211,11 @@ function EsqueletoDeCarga() {
  */
 interface PropsDetalle {
   actividad: DetalleActividad;
+  silencio: SilencioDeActividad;
   alTerminarIncorporacion: (resultado: ResultadoAlUnirse) => void;
 }
 
-function DetalleDeLaActividad({ actividad, alTerminarIncorporacion }: PropsDetalle) {
+function DetalleDeLaActividad({ actividad, silencio, alTerminarIncorporacion }: PropsDetalle) {
   const participantes = useParticipantes(actividad.id, actividad.opciones.includes('verParticipantes'));
   // CU21: solo si la API ofrece valorar (actividad Iniciada o Archivada y el usuario forma parte, RN5)
   const puedeValorar = actividad.opciones.includes('valorar');
@@ -227,7 +244,7 @@ function DetalleDeLaActividad({ actividad, alTerminarIncorporacion }: PropsDetal
       </div>
 
       <aside className="actividad__lateral">
-        <Acciones actividad={actividad} alUnirse={() => setFormularioAbierto(true)} />
+        <Acciones actividad={actividad} silencio={silencio} alUnirse={() => setFormularioAbierto(true)} />
         <Pestanas
           actividad={actividad}
           participantes={participantes}
@@ -441,13 +458,20 @@ function textoAptoPara(nivel: NivelActividad | null): string | null {
 
 /**
  * CU09 FP paso 4 y RN2: la acción principal grande, las de un toque como botones con ícono y el resto en
- * "Más opciones". Solo las que la API habilitó; unirse (CU11) ya funciona, el resto queda deshabilitado
- * hasta que exista su caso de uso.
+ * "Más opciones". Solo las que la API habilitó; unirse (CU11) y silenciar (CU20) ya funcionan, el resto queda
+ * deshabilitado hasta que exista su caso de uso.
  */
-function Acciones({ actividad, alUnirse }: { actividad: DetalleActividad; alUnirse: () => void }) {
+interface PropsAcciones {
+  actividad: DetalleActividad;
+  silencio: SilencioDeActividad;
+  alUnirse: () => void;
+}
+
+function Acciones({ actividad, silencio, alUnirse }: PropsAcciones) {
   const principal = accionPrincipal(actividad.opciones);
   const rapidas = accionesOfrecidas(ACCIONES_RAPIDAS, actividad.opciones);
   const delMenu = accionesOfrecidas(ACCIONES_DEL_MENU, actividad.opciones);
+  const rapidasPendientes = rapidas.filter((accion) => accion.opcion !== 'silenciar');
   if (principal === null && rapidas.length === 0 && delMenu.length === 0) {
     return null;
   }
@@ -460,22 +484,27 @@ function Acciones({ actividad, alUnirse }: { actividad: DetalleActividad; alUnir
         </button>
       )}
       <div className="actividad__acciones-secundarias">
-        {rapidas.map((accion) => (
-          <button
-            key={accion.opcion}
-            type="button"
-            className="boton-secundario boton-con-icono"
-            disabled
-            title={pendiente(accion)}
-          >
-            {accion.opcion === 'compartir' ? <IconoCompartir /> : <IconoSilenciar />}
-            {accion.etiqueta}
-          </button>
-        ))}
+        {rapidas.map((accion) =>
+          accion.opcion === 'silenciar' ? (
+            <BotonDeSilencio key={accion.opcion} silencio={silencio} />
+          ) : (
+            // Pendiente: CU19 (compartir)
+            <button
+              key={accion.opcion}
+              type="button"
+              className="boton-secundario boton-con-icono"
+              disabled
+              title={pendiente(accion)}
+            >
+              <IconoCompartir />
+              {accion.etiqueta}
+            </button>
+          ),
+        )}
         {delMenu.length > 0 && <MenuDeOpciones acciones={delMenu} />}
       </div>
       {/* Que un botón apagado no parezca roto: se avisa a la vista, no solo al pasar el mouse */}
-      {(rapidas.length > 0 || delMenu.length > 0) && (
+      {(rapidasPendientes.length > 0 || delMenu.length > 0) && (
         <p className="actividad__proximamente">Estas opciones van a estar disponibles próximamente.</p>
       )}
     </section>
