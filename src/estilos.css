@@ -3020,3 +3020,130 @@ h2 {
   background: var(--color-exito-suave);
   color: var(--color-exito);
 }
+
+/* ---------------------------------------------------------------- CU06 – Gestionar lista de amigos */
+/* Indicador de solicitudes recibidas junto a "Amigos" en el encabezado (RN9), igual al de la campana */
+.encabezado__indicador {
+  display: inline-block;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  vertical-align: middle;
+}
+.amigos {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.amigos__contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.amigos__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.amigos__renglon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-borde);
+}
+.amigos__renglon:last-child {
+  border-bottom: none;
+}
+/* Toda la zona del avatar y el nombre lleva al perfil: área táctil amplia */
+.amigos__usuario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  min-width: 0;
+  color: var(--color-texto);
+  text-decoration: none;
+}
+.amigos__usuario:hover .amigos__nombre {
+  text-decoration: underline;
+}
+.amigos__usuario:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.amigos__nombre {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.amigos__acciones {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+.amigos__vacio {
+  padding: 1rem 0;
+}
+.amigos__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.amigos__ver-mas {
+  align-self: center;
+}
+.amigos__esqueleto-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.amigos__esqueleto-nombre {
+  flex: 1;
+  height: 20px;
+}
+/* .boton no trae margen lateral: en estos renglones el botón principal ("Aceptar") lo necesita */
+.amigos__acciones .boton,
+.perfil__amistad .boton {
+  padding: 0 20px;
+}
+/* Opción de amistad en el perfil de otro usuario (CU06 RN6): sus piezas se acomodan en la fila de acciones */
+.perfil__amistad {
+  display: contents;
+}
+/* El aviso va abajo, en su propia línea, sin mover "Enviar mensaje" */
+.perfil__amistad .aviso-info,
+.perfil__amistad .aviso-error {
+  flex-basis: 100%;
+  order: 1;
+  margin: 0;
+}
+.perfil__amistad > span {
+  align-self: center;
+}
+.etiqueta--exito {
+  background: var(--color-exito-suave);
+  color: var(--color-exito);
+}
+@media (max-width: 640px) {
+  .amigos__renglon {
+    flex-wrap: wrap;
+  }
+}

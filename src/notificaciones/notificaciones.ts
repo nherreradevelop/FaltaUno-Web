@@ -1,5 +1,6 @@
 import type { DestinoNotificacion, Notificacion } from '../api/notificaciones';
 import { formatearFecha } from '../comun/formato';
+import { RUTA_SOLICITUDES_RECIBIDAS } from '../paginas/mensajesAmigos';
 
 /** Eventos del canal en tiempo real; los mismos nombres que usa la API (notificaciones.servicio.ts). */
 export const EVENTOS_EN_VIVO = {
@@ -32,6 +33,7 @@ export function etiquetaDelIcono(cantidad: number): string {
 export function rutaDeDestino(destino: DestinoNotificacion | null): string | null {
   if (destino === null) return null;
   if (destino.tipo === 'actividad') return `/actividades/${destino.id}`;
+  if (destino.tipo === 'solicitudesAmistad') return RUTA_SOLICITUDES_RECIBIDAS; // CU40 V3
   return `/usuarios/${destino.id}`;
 }
 

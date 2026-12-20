@@ -1,5 +1,6 @@
 import { conectarActualizacionesDeActividades, refrescarActividadesDelUsuario } from '../comun/actualizacionesActividades';
 import { conectarActualizacionesFinancieras, refrescarFinanzasDelUsuario } from '../comun/actualizacionesFinancieras';
+import { conectarActualizacionesDeAmigos, refrescarAmigos } from '../comun/actualizacionesAmigos';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { contarNotificacionesNoLeidas, type Notificacion } from '../api/notificaciones';
 import { conectarTiempoReal } from '../api/tiempoReal';
@@ -54,6 +55,7 @@ export function ProveedorNotificaciones({ children }: { children: ReactNode }) {
         refrescarNoLeidas();
         refrescarFinanzasDelUsuario(usuarioId!);
         refrescarActividadesDelUsuario(usuarioId!);
+        refrescarAmigos();
       }
     }
 
@@ -61,6 +63,8 @@ export function ProveedorNotificaciones({ children }: { children: ReactNode }) {
     const socket = conectarTiempoReal(token);
     const desconectarFinanzas = conectarActualizacionesFinancieras(socket, usuarioId);
     const desconectarActividades = conectarActualizacionesDeActividades(socket, usuarioId);
+    // CU06: la pantalla Amigos y el indicador del encabezado se actualizan cuando otro usuario cambia la relación
+    const desconectarAmigos = conectarActualizacionesDeAmigos(socket);
     socket.on(EVENTOS_EN_VIVO.nueva, (aviso: AvisoDeNotificacionNueva) => {
       setNoLeidas(aviso.noLeidas);
       nuevas.notificar(aviso.notificacion);
@@ -74,6 +78,7 @@ export function ProveedorNotificaciones({ children }: { children: ReactNode }) {
       refrescarNoLeidas();
       refrescarFinanzasDelUsuario(usuarioId);
       refrescarActividadesDelUsuario(usuarioId);
+      refrescarAmigos();
     };
     window.addEventListener('focus', alEnfocar);
 
@@ -84,6 +89,7 @@ export function ProveedorNotificaciones({ children }: { children: ReactNode }) {
       socket.io.off('reconnect', refrescarNoLeidas);
       desconectarFinanzas();
       desconectarActividades();
+      desconectarAmigos();
       socket.disconnect();
     };
   }, [token, usuarioId, nuevas]);

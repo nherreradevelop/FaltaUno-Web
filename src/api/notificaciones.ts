@@ -1,7 +1,11 @@
 import { pedir } from './cliente';
 
 /** CU40: a dónde lleva una notificación al seleccionarla. */
-export type DestinoNotificacion = { tipo: 'actividad'; id: string } | { tipo: 'usuario'; id: string };
+export type DestinoNotificacion =
+  | { tipo: 'actividad'; id: string }
+  | { tipo: 'usuario'; id: string }
+  /** CU40 V3: solicitudes de amistad recibidas (CU06). */
+  | { tipo: 'solicitudesAmistad' };
 
 export interface Notificacion {
   id: string;

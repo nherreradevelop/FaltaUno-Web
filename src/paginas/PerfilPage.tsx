@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useParams } from 'react-router';
-import type { Perfil } from '../api/tipos';
+import type { Perfil, PerfilPublico } from '../api/tipos';
+import { aceptarSolicitud, cancelarSolicitud, enviarSolicitud } from '../api/amigos';
+import { refrescarAmigos } from '../comun/actualizacionesAmigos';
 import { obtenerMiPerfil, obtenerPerfilDeUsuario } from '../api/usuarios';
 import { formatearCantidadActividades, formatearCantidadValoraciones, formatearValoracion } from '../comun/formato';
 import { Avatar } from '../componentes/Avatar';
 import { BotonCerrarSesion } from '../componentes/BotonCerrarSesion';
 import { HistorialDeActividades } from '../componentes/HistorialDeActividades';
 import { useSesion } from '../sesion/SesionContexto';
+import { clasificarErrorDeAmistad, MENSAJES_AMIGOS, opcionDeAmistad, type OpcionDeAmistad as Opcion } from './mensajesAmigos';
 import { clasificarErrorDePerfil, type ResultadoDeError } from './mensajesPerfil';
 
 type EstadoPantalla = { tipo: 'cargando' } | { tipo: 'listo'; perfil: Perfil } | ResultadoDeError;
@@ -116,12 +119,10 @@ function DatosDelPerfil({ perfil }: { perfil: Perfil }) {
         </div>
       )}
 
-      {/* Opciones desde el perfil de otro usuario. Pendiente: CU06 – Gestionar lista de amigos y CU07 – Mensajería entre dos usuarios */}
+      {/* CU04 V4 A1 paso 3: opción de amistad según la relación (CU06 RN6). Pendiente: CU07 – Mensajería entre dos usuarios */}
       {!perfil.esPropio && (
         <div className="perfil__acciones">
-          <button type="button" className="boton-secundario" disabled>
-            Agregar amigo
-          </button>
+          <OpcionDeAmistad perfil={perfil} />
           <button type="button" className="boton-secundario" disabled>
             Enviar mensaje
           </button>
@@ -140,5 +141,107 @@ function Valoracion({ valoracionPromedio }: { valoracionPromedio: number | null 
     <span className="perfil__valoracion" aria-label={`Valoración promedio ${formatearValoracion(valoracionPromedio)} de 5`}>
       ★ {formatearValoracion(valoracionPromedio)}
     </span>
+  );
+}
+
+type AvisoDeAmistad = { tipo: 'exito' | 'error'; mensaje: string } | null;
+
+/**
+ * CU06 RN6: "Agregar amigo" (FP), "Solicitud enviada" con cancelar (A4), "<nombre> quiere ser tu amigo" con aceptar (A1)
+ * o "Amigos". Cada operación actualiza la opción con lo que respondió la API, sin recargar todo el perfil.
+ */
+function OpcionDeAmistad({ perfil }: { perfil: PerfilPublico }) {
+  const [opcion, setOpcion] = useState<Opcion>(() => opcionDeAmistad(perfil.amistad.relacion, perfil.amistad.solicitudId));
+  const [enCurso, setEnCurso] = useState(false);
+  const [aviso, setAviso] = useState<AvisoDeAmistad>(null);
+
+  async function operar(operacion: () => Promise<Opcion>, mensajeDeExito: string) {
+    setEnCurso(true);
+    setAviso(null);
+    try {
+      setOpcion(await operacion());
+      setAviso({ tipo: 'exito', mensaje: mensajeDeExito });
+      refrescarAmigos();
+    } catch (error) {
+      const { mensaje, recargar } = clasificarErrorDeAmistad(error);
+      setAviso({ tipo: 'error', mensaje });
+      // E1 V2: la relación cambió (por ejemplo, el otro ya le había enviado una): se vuelve a pedir para mostrar "Aceptar"
+      if (recargar) await actualizarRelacion();
+    } finally {
+      setEnCurso(false);
+    }
+  }
+
+  async function actualizarRelacion() {
+    try {
+      const actualizado = await obtenerPerfilDeUsuario(perfil.id);
+      if (!actualizado.esPropio) setOpcion(opcionDeAmistad(actualizado.amistad.relacion, actualizado.amistad.solicitudId));
+    } catch {
+      // Se mantiene la opción que había; el aviso de error ya está a la vista
+    }
+  }
+
+  const enviar = async (): Promise<Opcion> => ({ tipo: 'enviada', solicitudId: (await enviarSolicitud(perfil.id)).id });
+  const cancelar = async (solicitudId: string): Promise<Opcion> => {
+    await cancelarSolicitud(solicitudId);
+    return { tipo: 'agregar' };
+  };
+  const aceptar = async (solicitudId: string): Promise<Opcion> => {
+    await aceptarSolicitud(solicitudId);
+    return { tipo: 'amigos' };
+  };
+
+  return (
+    <div className="perfil__amistad">
+      {opcion.tipo === 'agregar' && (
+        <button
+          type="button"
+          className="boton-secundario"
+          disabled={enCurso}
+          aria-busy={enCurso}
+          onClick={() => operar(enviar, MENSAJES_AMIGOS.solicitudEnviada(perfil.nombre))}
+        >
+          Agregar amigo
+        </button>
+      )}
+
+      {opcion.tipo === 'enviada' && (
+        <>
+          <span className="etiqueta">Solicitud enviada</span>
+          <button
+            type="button"
+            className="boton-enlace"
+            disabled={enCurso}
+            aria-busy={enCurso}
+            onClick={() => operar(() => cancelar(opcion.solicitudId), MENSAJES_AMIGOS.solicitudCancelada(perfil.nombre))}
+          >
+            Cancelar solicitud
+          </button>
+        </>
+      )}
+
+      {opcion.tipo === 'recibida' && (
+        <>
+          <span>{MENSAJES_AMIGOS.quiereSerTuAmigo(perfil.nombre)}</span>
+          <button
+            type="button"
+            className="boton"
+            disabled={enCurso}
+            aria-busy={enCurso}
+            onClick={() => operar(() => aceptar(opcion.solicitudId), MENSAJES_AMIGOS.solicitudAceptada(perfil.nombre))}
+          >
+            Aceptar
+          </button>
+        </>
+      )}
+
+      {opcion.tipo === 'amigos' && <span className="etiqueta etiqueta--exito">✓ Amigos</span>}
+
+      {aviso && (
+        <p className={aviso.tipo === 'exito' ? 'aviso-info' : 'aviso-error'} role={aviso.tipo === 'exito' ? 'status' : 'alert'}>
+          {aviso.mensaje}
+        </p>
+      )}
+    </div>
   );
 }
