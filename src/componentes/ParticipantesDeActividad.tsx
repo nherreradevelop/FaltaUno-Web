@@ -9,6 +9,7 @@ import { MENSAJES_VALORACION } from '../comun/valoraciones';
 import type { ResultadoDeRemocionCerrada } from '../comun/remocionDeParticipante';
 import { Avatar } from './Avatar';
 import { DialogoDeRemocion } from './DialogoDeRemocion';
+import { IconoRemover } from './Iconos';
 import { EstrellasDeValoracion } from './EstrellasDeValoracion';
 import { FormularioDeValoracion } from './FormularioDeValoracion';
 import { ResumenDeValoraciones, type EstadoMisValoraciones } from './ValoracionesDeActividad';
@@ -249,11 +250,12 @@ function FilaDeParticipante({ participante, puedeRemover, valoraciones, usuarioA
       {puedeRemover && !participante.esOrganizador && usuario !== null && (
         <button
           type="button"
-          className="boton-secundario boton-secundario--peligro participantes__remover"
+          className="participantes__remover"
           aria-label={`Remover a ${usuario.nombre}`}
+          title="Remover de la actividad"
           onClick={() => alRemover({ id: usuario.id, nombre: usuario.nombre, invitadosExternos: participante.invitadosExternos })}
         >
-          Remover
+          <IconoRemover />
         </button>
       )}
     </div>

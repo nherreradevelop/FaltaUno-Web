@@ -1461,9 +1461,32 @@ h2 {
   font-size: 13px;
   color: var(--color-texto-suave);
 }
+/* CU31: ícono rojo; el nombre de la acción va en aria-label y title */
 .participantes__remover {
-  height: 36px;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
   align-self: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  color: var(--color-error);
+  background: transparent;
+  cursor: pointer;
+}
+.participantes__remover svg {
+  width: 22px;
+  height: 22px;
+}
+.participantes__remover:hover {
+  background: var(--color-error-fondo);
+}
+.participantes__remover:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
 }
 .participantes__vos {
   font-weight: 400;

@@ -59,3 +59,13 @@ export function IconoNotificaciones() {
     </svg>
   );
 }
+
+/** CU31: quitar a un participante de la actividad (círculo con un menos). */
+export function IconoRemover() {
+  return (
+    <svg {...PROPS_SVG}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8 12h8" />
+    </svg>
+  );
+}
