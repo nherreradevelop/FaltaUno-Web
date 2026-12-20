@@ -3020,3 +3020,35 @@ h2 {
   background: var(--color-exito-suave);
   color: var(--color-exito);
 }
+
+/* CU31: confirmación para remover a un participante */
+.dialogo-remocion {
+  width: min(26rem, calc(100vw - 32px));
+  max-width: none;
+}
+.dialogo-remocion form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dialogo-remocion .dialogo__titulo {
+  margin: 0;
+}
+.dialogo-remocion__invitados {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+.dialogo-remocion__motivo {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--color-borde);
+  border-radius: 14px;
+  font: inherit;
+  color: var(--color-texto);
+  background: var(--color-superficie);
+  resize: vertical;
+}
+.dialogo-remocion__motivo:focus {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 1px;
+}

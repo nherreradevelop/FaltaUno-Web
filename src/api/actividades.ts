@@ -226,3 +226,19 @@ export function unirseAActividad(actividadId: string, datos: DatosUnirseActivida
     cuerpo: datos,
   });
 }
+
+/** CU31 paso 9: cupos de la actividad después de la remoción. */
+export interface Remocion {
+  actividadId: string;
+  cupoMaximo: number;
+  cuposOcupados: number;
+  cuposLibres: number;
+}
+
+/** CU31 pasos 4 a 6: el organizador quita a un participante y a sus invitados externos, con un motivo opcional. */
+export function removerParticipante(actividadId: string, usuarioId: string, motivo: string | null): Promise<Remocion> {
+  return pedir<Remocion>(`/api/actividades/${encodeURIComponent(actividadId)}/participantes/${encodeURIComponent(usuarioId)}`, {
+    metodo: 'DELETE',
+    cuerpo: { motivo },
+  });
+}
