@@ -13,8 +13,15 @@ registerHooks({
     }
   },
 });
-const { agregarAlPrincipio, etiquetaDelIcono, haceCuanto, marcarLeidaEnLaLista, rutaDeDestino, textoDelIndicador } =
-  await import('../src/notificaciones/notificaciones.ts');
+const {
+  agregarAlPrincipio,
+  etiquetaDelIcono,
+  haceCuanto,
+  marcarLeidaEnLaLista,
+  quitarNotificacion,
+  rutaDeDestino,
+  textoDelIndicador,
+} = await import('../src/notificaciones/notificaciones.ts');
 const { formatearFecha } = await import('../src/comun/formato.ts');
 
 const notificacion = (id) => ({ id, tipo: 'actividadCancelada', texto: 't', destino: null, leida: false, creadaEn: '' });
@@ -46,6 +53,15 @@ describe('CU40 – notificaciones en la web', () => {
       ['3', '2', '1'],
     );
     assert.equal(agregarAlPrincipio(lista, notificacion('2')), lista);
+  });
+
+  it('CU06 A4 (v3): la notificación que la API retiró sale de la lista; si no estaba, la lista queda igual', () => {
+    const lista = [notificacion('3'), notificacion('2'), notificacion('1')];
+    assert.deepEqual(
+      quitarNotificacion(lista, '2').map((n) => n.id),
+      ['3', '1'],
+    );
+    assert.equal(quitarNotificacion(lista, '9'), lista);
   });
 
   it('A5: marcar una como leída sin abrirla cambia solo esa y conserva el orden', () => {

@@ -6,11 +6,19 @@ import { RUTA_SOLICITUDES_RECIBIDAS } from '../paginas/mensajesAmigos';
 export const EVENTOS_EN_VIVO = {
   nueva: 'notificaciones:nueva',
   noLeidas: 'notificaciones:no-leidas',
+  /** La API retiró una notificación (CU06 A4 v3: se canceló la solicitud de amistad que avisaba). */
+  eliminada: 'notificaciones:eliminada',
 } as const;
 
 /** Lo que manda la API con cada notificación nueva (A3). */
 export interface AvisoDeNotificacionNueva {
   notificacion: Notificacion;
+  noLeidas: number;
+}
+
+/** Lo que manda la API al retirar una notificación. */
+export interface AvisoDeNotificacionEliminada {
+  id: string;
   noLeidas: number;
 }
 
@@ -46,6 +54,12 @@ export function marcarLeidaEnLaLista(lista: Notificacion[], id: string): Notific
 export function agregarAlPrincipio(lista: Notificacion[], nueva: Notificacion): Notificacion[] {
   if (lista.some((notificacion) => notificacion.id === nueva.id)) return lista;
   return [nueva, ...lista];
+}
+
+/** CU06 A4 (v3): saca de la lista la notificación que la API retiró; si no estaba, la deja igual. */
+export function quitarNotificacion(lista: Notificacion[], id: string): Notificacion[] {
+  if (!lista.some((notificacion) => notificacion.id === id)) return lista;
+  return lista.filter((notificacion) => notificacion.id !== id);
 }
 
 const MINUTO_MS = 60 * 1000;
