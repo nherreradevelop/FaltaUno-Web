@@ -6,7 +6,10 @@ import { filasDeParticipantes, MENSAJE_FALLA_PARTICIPANTES } from '../paginas/me
 import { useSesion } from '../sesion/SesionContexto';
 import type { MiValoracion } from '../api/valoraciones';
 import { MENSAJES_VALORACION } from '../comun/valoraciones';
+import type { ResultadoDeRemocionCerrada } from '../comun/remocionDeParticipante';
 import { Avatar } from './Avatar';
+import { DialogoDeRemocion } from './DialogoDeRemocion';
+import { IconoRemover } from './Iconos';
 import { EstrellasDeValoracion } from './EstrellasDeValoracion';
 import { FormularioDeValoracion } from './FormularioDeValoracion';
 import { ResumenDeValoraciones, type EstadoMisValoraciones } from './ValoracionesDeActividad';
@@ -79,6 +82,8 @@ interface PropsParticipantes {
   lista: EstadoParticipantes;
   /** A1 paso 3 y RN2: lo decide la API en las opciones del detalle (removerParticipantes). */
   puedeRemover: boolean;
+  /** CU31 paso 9, E1 y E2: el detalle muestra el aviso y se recarga con la lista y los cupos actualizados. */
+  alTerminarRemocion: (resultado: ResultadoDeRemocionCerrada) => void;
   /**
    * CU21: valoraciones del usuario, o null si la API no ofrece valorar (la actividad no está Iniciada ni Archivada,
    * o el usuario no forma parte, CU09 RN5).
@@ -91,14 +96,29 @@ interface ParticipanteAValorar {
   nombre: string;
 }
 
+/** CU31 paso 3: a quién se está por remover, con sus invitados externos (RN4). */
+interface ParticipanteARemover {
+  id: string;
+  nombre: string;
+  invitadosExternos: string[];
+}
+
 /** CU09 A1: lista de participantes (usuarios registrados e invitados externos), en la pestaña "Participantes". */
-export function ParticipantesDeActividad({ actividadId, lista, puedeRemover, valoraciones }: PropsParticipantes) {
+export function ParticipantesDeActividad({
+  actividadId,
+  lista,
+  puedeRemover,
+  alTerminarRemocion,
+  valoraciones,
+}: PropsParticipantes) {
   const { sesion } = useSesion();
   const usuarioActualId = sesion?.usuario.id ?? null;
   const { participantes, hayMas, cargando, hayFalla } = lista;
   // CU21 FP paso 3: el participante que se está valorando (el formulario está abierto)
   const [valorando, setValorando] = useState<ParticipanteAValorar | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  // CU31 paso 3: la confirmación abierta para este participante
+  const [removiendo, setRemoviendo] = useState<ParticipanteARemover | null>(null);
 
   function alGuardarValoracion(valoracion: MiValoracion) {
     if (valorando === null || valoraciones === null) return;
@@ -127,6 +147,7 @@ export function ParticipantesDeActividad({ actividadId, lista, puedeRemover, val
                   valoraciones={valoraciones}
                   usuarioActualId={usuarioActualId}
                   alValorar={abrirValoracion}
+                  alRemover={setRemoviendo}
                 />
               ) : (
                 <FilaDeInvitado nombre={fila.nombre} invitadoPor={fila.invitadoPor} />
@@ -163,6 +184,19 @@ export function ParticipantesDeActividad({ actividadId, lista, puedeRemover, val
           alCerrar={() => setValorando(null)}
         />
       )}
+
+      {removiendo && (
+        <DialogoDeRemocion
+          key={removiendo.id}
+          actividadId={actividadId}
+          participante={removiendo}
+          alCancelar={() => setRemoviendo(null)} // A1: sigue en la actividad
+          alTerminar={(resultado) => {
+            setRemoviendo(null);
+            alTerminarRemocion(resultado);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -173,9 +207,10 @@ interface PropsFila {
   valoraciones: EstadoMisValoraciones | null;
   usuarioActualId: string | null;
   alValorar: (participante: ParticipanteAValorar) => void;
+  alRemover: (participante: ParticipanteARemover) => void;
 }
 
-function FilaDeParticipante({ participante, puedeRemover, valoraciones, usuarioActualId, alValorar }: PropsFila) {
+function FilaDeParticipante({ participante, puedeRemover, valoraciones, usuarioActualId, alValorar, alRemover }: PropsFila) {
   const { usuario } = participante;
   const esElUsuarioActual = usuario !== null && usuario.id === usuarioActualId;
   // CU21 RN1 y RN5: se valora a los demás participantes registrados, no a uno mismo ni a una cuenta cerrada.
@@ -216,10 +251,16 @@ function FilaDeParticipante({ participante, puedeRemover, valoraciones, usuarioA
           Enviar mensaje
         </Link>
       )}
-      {/* CU09 A1 paso 3. Pendiente: CU31 – Remover a un participante */}
-      {puedeRemover && !participante.esOrganizador && (
-        <button type="button" className="boton-secundario participantes__remover" disabled title="Disponible con el CU31">
-          Remover
+      {/* CU09 A1 paso 3 y CU31 paso 2. E3: nunca sobre el organizador. Una cuenta cerrada no se puede remover (decisión del equipo) */}
+      {puedeRemover && !participante.esOrganizador && usuario !== null && (
+        <button
+          type="button"
+          className="participantes__remover"
+          aria-label={`Remover a ${usuario.nombre}`}
+          title="Remover de la actividad"
+          onClick={() => alRemover({ id: usuario.id, nombre: usuario.nombre, invitadosExternos: participante.invitadosExternos })}
+        >
+          <IconoRemover />
         </button>
       )}
     </div>
