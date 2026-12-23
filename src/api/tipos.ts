@@ -227,6 +227,8 @@ export interface DetalleActividad {
   pronostico: PronosticoDeActividad | null;
   miRol: RolEnActividad;
   opciones: OpcionDeActividad[];
+  /** CU20 FP paso 2: si el usuario silenció la actividad; null si no participa. */
+  silenciada: boolean | null;
 }
 
 /** CU09 A1. */

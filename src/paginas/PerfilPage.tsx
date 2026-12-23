@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useEffect, useState } from 'react';
 import { Navigate, useParams } from 'react-router';
 import type { Perfil, PerfilPublico } from '../api/tipos';
@@ -119,13 +120,13 @@ function DatosDelPerfil({ perfil }: { perfil: Perfil }) {
         </div>
       )}
 
-      {/* CU04 V4 A1 paso 3: opción de amistad según la relación (CU06 RN6). Pendiente: CU07 – Mensajería entre dos usuarios */}
+      {/* CU04 V4 A1 paso 3: opción de amistad según la relación (CU06 RN6) y mensaje privado (CU07) */}
       {!perfil.esPropio && (
         <div className="perfil__acciones">
           <OpcionDeAmistad perfil={perfil} />
-          <button type="button" className="boton-secundario" disabled>
+          <Link to={`/mensajes/usuario/${perfil.id}`} className="boton-secundario">
             Enviar mensaje
-          </button>
+          </Link>
         </div>
       )}
     </section>
