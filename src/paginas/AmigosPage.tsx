@@ -30,6 +30,9 @@ import {
   type SeccionDeAmigos,
 } from './mensajesAmigos';
 
+/** CU30: pantalla de búsqueda de usuarios. */
+const RUTA_BUSCAR_USUARIOS = '/usuarios/buscar';
+
 /** Un renglón de cualquiera de las tres listas: el otro usuario y, en las solicitudes, su id. */
 interface Elemento {
   clave: string;
@@ -64,7 +67,7 @@ async function pedirPagina(pestana: PestanaDeAmigos, pagina: number) {
 /**
  * W – CU06 Gestionar lista de amigos: dos secciones, Amigos (A3) y Solicitudes, con las pestañas Recibidas (A1 y A2)
  * y Enviadas (A4). Lo que se muestra va en la URL para que la notificación de solicitud recibida abra "Recibidas" (CU40 V3).
- * Pendiente: CU30 – Buscar usuarios (agregar amigos desde acá) y CU07 – Mensajería entre dos usuarios.
+ * Arriba está "Buscar usuarios" (CU30), el camino para encontrar a quién agregar.
  */
 export function AmigosPage() {
   const [parametros, setParametros] = useSearchParams();
@@ -88,7 +91,13 @@ export function AmigosPage() {
 
   return (
     <main className="amigos">
-      <h1>Amigos</h1>
+      <div className="amigos__encabezado">
+        <h1>Amigos</h1>
+        {/* CU30 FP paso 1 */}
+        <Link to={RUTA_BUSCAR_USUARIOS} className="boton-secundario enlace-boton">
+          Buscar usuarios
+        </Link>
+      </div>
 
       {aviso && (
         <p className={aviso.tipo === 'exito' ? 'aviso-info' : 'aviso-error'} role={aviso.tipo === 'exito' ? 'status' : 'alert'}>

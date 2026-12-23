@@ -3210,6 +3210,91 @@ h2 {
   flex-direction: column;
   gap: 1.25rem;
 }
+/* CU30: "Buscar usuarios" junto al título de Amigos */
+.amigos__encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* CU30 – Buscar usuarios */
+.busqueda-usuarios {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.busqueda-usuarios__volver {
+  align-self: flex-start;
+}
+.busqueda-usuarios__contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.busqueda-usuarios__formulario {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.busqueda-usuarios__campo {
+  flex: 1 1 260px;
+  margin: 0;
+}
+/* El botón queda alineado con el campo (debajo de la etiqueta) */
+.busqueda-usuarios__formulario .boton {
+  margin-top: 26px;
+  min-height: 44px;
+}
+.busqueda-usuarios__filtro {
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.busqueda-usuarios__filtro legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.busqueda-usuarios__aviso {
+  margin: 0.5rem 0;
+}
+.busqueda-usuarios__usuario {
+  align-items: center;
+}
+.busqueda-usuarios__datos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.busqueda-usuarios__fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.busqueda-usuarios__detalle {
+  font-size: 14px;
+}
+/* FP paso 7: relación de amistad (fondo suave con el texto de su mismo rol) */
+.busqueda-usuarios__relacion {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-primario-claro);
+  color: var(--color-primario-oscuro);
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .amigos__contenido {
   display: flex;
   flex-direction: column;
