@@ -59,3 +59,21 @@ export function IconoNotificaciones() {
     </svg>
   );
 }
+
+/** CU07: navegación y envío en la conversación. */
+export function IconoVolver() {
+  return (
+    <svg {...PROPS_SVG} width={22} height={22}>
+      <path d="M19 12H5m7-7-7 7 7 7" />
+    </svg>
+  );
+}
+
+export function IconoEnviar() {
+  return (
+    <svg {...PROPS_SVG} width={22} height={22}>
+      <path d="m22 2-7 20-4-9L2 9Z" />
+      <path d="M22 2 11 13" />
+    </svg>
+  );
+}

@@ -211,6 +211,11 @@ function FilaDeParticipante({ participante, puedeRemover, valoraciones, usuarioA
           alPresionar={() => alValorar({ id: usuario.id, nombre: usuario.nombre })}
         />
       )}
+      {usuario && !esElUsuarioActual && (
+        <Link to={`/mensajes/usuario/${usuario.id}`} className="boton-secundario">
+          Enviar mensaje
+        </Link>
+      )}
       {/* CU09 A1 paso 3. Pendiente: CU31 – Remover a un participante */}
       {puedeRemover && !participante.esOrganizador && (
         <button type="button" className="boton-secundario participantes__remover" disabled title="Disponible con el CU31">
