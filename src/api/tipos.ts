@@ -30,10 +30,20 @@ export interface PerfilPublico {
   /** Cantidad de actividades archivadas o canceladas en las que participó. */
   cantidadActividades: number;
   esPropio: false;
+  /** CU04 V4 y CU06 RN6: relación con el usuario de la sesión, para mostrar la opción de amistad que corresponde. */
+  amistad: AmistadEnPerfil;
+}
+
+export type RelacionDeAmistad = 'ninguna' | 'solicitudEnviada' | 'solicitudRecibida' | 'amigos';
+
+export interface AmistadEnPerfil {
+  relacion: RelacionDeAmistad;
+  /** Solo con una solicitud pendiente: para cancelarla o aceptarla desde el perfil. */
+  solicitudId: string | null;
 }
 
 /** CU04 FP: el perfil propio agrega el correo y la cantidad de valoraciones; en lugar de la cantidad de actividades, muestra el historial. */
-export interface PerfilPropio extends Omit<PerfilPublico, 'esPropio' | 'cantidadActividades'> {
+export interface PerfilPropio extends Omit<PerfilPublico, 'esPropio' | 'cantidadActividades' | 'amistad'> {
   email: string;
   cantidadValoraciones: number;
   esPropio: true;

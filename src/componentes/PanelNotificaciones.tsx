@@ -8,6 +8,7 @@ import {
 } from '../api/notificaciones';
 import {
   agregarAlPrincipio,
+  quitarNotificacion,
   haceCuanto,
   marcarLeidaEnLaLista,
   MENSAJES_NOTIFICACIONES,
@@ -23,7 +24,7 @@ type Carga = 'inicial' | 'mas' | null;
  */
 export function PanelNotificaciones({ alCerrar }: { alCerrar: () => void }) {
   const navegar = useNavigate();
-  const { noLeidas, actualizarNoLeidas, nuevas, refrescarNoLeidas } = useNotificaciones();
+  const { noLeidas, actualizarNoLeidas, nuevas, eliminadas, refrescarNoLeidas } = useNotificaciones();
   const [lista, setLista] = useState<Notificacion[]>([]);
   const [hayMas, setHayMas] = useState(false);
   const [carga, setCarga] = useState<Carga>('inicial');
@@ -66,6 +67,12 @@ export function PanelNotificaciones({ alCerrar }: { alCerrar: () => void }) {
     const desuscribir = nuevas.suscribir((notificacion) => setLista((anterior) => agregarAlPrincipio(anterior, notificacion)));
     return desuscribir;
   }, [nuevas]);
+
+  // CU06 A4 (v3): si cancelan una solicitud de amistad, su notificación desaparece de el panel abierto
+  useEffect(() => {
+    const desuscribir = eliminadas.suscribir((id) => setLista((anterior) => quitarNotificacion(anterior, id)));
+    return desuscribir;
+  }, [eliminadas]);
 
   function reintentar() {
     setCarga('inicial');

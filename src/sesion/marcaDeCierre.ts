@@ -1,11 +1,18 @@
+import { sha256Hex } from '../comun/sha256';
+
 const PREFIJO = 'faltauno.cierre.';
 
 /** Permite procesar un evento aunque otra pestaña ya haya terminado de retirar la marca. */
 export function esMarcaDeSesion(clave: string | null, huella: string): boolean {
   return clave === PREFIJO + huella;
 }
-/** Huella sin guardar otra copia de la credencial en las marcas. */
+/**
+ * Huella sin guardar otra copia de la credencial en las marcas (SHA-256 del token).
+ * crypto.subtle solo existe en páginas seguras (HTTPS o localhost): por HTTP (servidor de pruebas) se calcula
+ * el mismo SHA-256 en JavaScript.
+ */
 export async function huellaDeSesion(token: string): Promise<string> {
+  if (!globalThis.crypto?.subtle) return sha256Hex(token);
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
   return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
