@@ -1,10 +1,20 @@
 import type { RelacionDeAmistad } from '../api/tipos';
 
-/** CU06: las tres pestañas de la pantalla Amigos. */
+/** CU06: lo que muestra la lista. Amigos es una sección; Recibidas y Enviadas son las dos pestañas de Solicitudes. */
 export type PestanaDeAmigos = 'amigos' | 'recibidas' | 'enviadas';
 
-export const PESTANAS_DE_AMIGOS: readonly { pestana: PestanaDeAmigos; etiqueta: string }[] = [
-  { pestana: 'amigos', etiqueta: 'Amigos' },
+/** Secciones de arriba de la pantalla. */
+export type SeccionDeAmigos = 'amigos' | 'solicitudes';
+
+export const SECCIONES_DE_AMIGOS: readonly { seccion: SeccionDeAmigos; etiqueta: string }[] = [
+  { seccion: 'amigos', etiqueta: 'Amigos' },
+  { seccion: 'solicitudes', etiqueta: 'Solicitudes' },
+];
+
+export type PestanaDeSolicitudes = Exclude<PestanaDeAmigos, 'amigos'>;
+
+/** Pestañas de la sección Solicitudes. La primera es la que se abre al elegir la sección. */
+export const PESTANAS_DE_SOLICITUDES: readonly { pestana: PestanaDeSolicitudes; etiqueta: string }[] = [
   { pestana: 'recibidas', etiqueta: 'Recibidas' },
   { pestana: 'enviadas', etiqueta: 'Enviadas' },
 ];
@@ -14,15 +24,29 @@ export const RUTA_AMIGOS = '/amigos';
 /** CU40 V3: la notificación de solicitud recibida abre esta pestaña. */
 export const RUTA_SOLICITUDES_RECIBIDAS = `${RUTA_AMIGOS}?pestana=recibidas`;
 
-/** La pestaña viene en la URL (?pestana=), así la notificación puede abrir "Recibidas" y Atrás vuelve a la anterior. */
+/** La pestaña puede venir como parámetro (?pestana=), así la notificación abre "Recibidas". */
 export function pestanaDesdeLaUrl(valor: string | null): PestanaDeAmigos {
-  const encontrada = PESTANAS_DE_AMIGOS.find(({ pestana }) => pestana === valor);
+  const encontrada = PESTANAS_DE_SOLICITUDES.find(({ pestana }) => pestana === valor);
   return encontrada ? encontrada.pestana : 'amigos';
 }
 
-/** Título de la pestaña Recibidas con la cantidad pendiente (CU06 RN9), para no tener que abrirla. */
-export function etiquetaDePestana(pestana: PestanaDeAmigos, etiqueta: string, recibidasPendientes: number): string {
-  if (pestana === 'recibidas' && recibidasPendientes > 0) return `${etiqueta} (${recibidasPendientes})`;
+/** Sección a la que pertenece lo que se está mostrando. */
+export function seccionDePestana(pestana: PestanaDeAmigos): SeccionDeAmigos {
+  if (pestana === 'amigos') return 'amigos';
+  return 'solicitudes';
+}
+
+/**
+ * Título de la sección Solicitudes y de la pestaña Recibidas con la cantidad pendiente (CU06 RN9),
+ * para verla sin tener que abrirlas.
+ */
+export function etiquetaConPendientes(
+  clave: SeccionDeAmigos | PestanaDeAmigos,
+  etiqueta: string,
+  recibidasPendientes: number,
+): string {
+  const muestraPendientes = clave === 'solicitudes' || clave === 'recibidas';
+  if (muestraPendientes && recibidasPendientes > 0) return `${etiqueta} (${recibidasPendientes})`;
   return etiqueta;
 }
 

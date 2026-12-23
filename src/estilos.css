@@ -1600,6 +1600,37 @@ h2 {
   outline-offset: -2px;
 }
 
+/* CU06: pestañas dentro de una sección (Solicitudes → Recibidas / Enviadas), con forma de chip */
+.pestanas-secundarias {
+  display: flex;
+  gap: 8px;
+  padding: 12px 0 4px;
+}
+.pestanas-secundarias__pestana {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+  background: var(--color-superficie);
+  color: var(--color-texto-suave);
+  font-family: var(--fuente-texto);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+.pestanas-secundarias__pestana:hover {
+  color: var(--color-texto);
+}
+.pestanas-secundarias__pestana[aria-selected='true'] {
+  background: var(--color-primario-claro);
+  border-color: var(--color-primario);
+  color: var(--color-primario-oscuro);
+}
+.pestanas-secundarias__pestana:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
 /* CU21: junto a cada participante, con cuánto lo valoraste; abre el formulario. Área de 44px de alto */
 .estrellas {
   display: inline-flex;

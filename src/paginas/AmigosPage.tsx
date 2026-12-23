@@ -17,13 +17,17 @@ import { DialogoDeConfirmacion } from '../componentes/DialogoDeConfirmacion';
 import {
   agregarPagina,
   clasificarErrorDeAmistad,
-  etiquetaDePestana,
+  etiquetaConPendientes,
   MENSAJES_AMIGOS,
-  PESTANAS_DE_AMIGOS,
+  PESTANAS_DE_SOLICITUDES,
   pestanaDesdeLaUrl,
   quitarDeLaLista,
+  SECCIONES_DE_AMIGOS,
+  seccionDePestana,
   TEXTO_CONFIRMAR_ELIMINAR,
   type PestanaDeAmigos,
+  type PestanaDeSolicitudes,
+  type SeccionDeAmigos,
 } from './mensajesAmigos';
 
 /** Un renglón de cualquiera de las tres listas: el otro usuario y, en las solicitudes, su id. */
@@ -58,19 +62,28 @@ async function pedirPagina(pestana: PestanaDeAmigos, pagina: number) {
 }
 
 /**
- * W – CU06 Gestionar lista de amigos: amigos (A3), solicitudes recibidas (A1 y A2) y enviadas (A4), como pestañas.
- * La pestaña va en la URL para que la notificación de solicitud recibida abra "Recibidas" (CU40 V3).
+ * W – CU06 Gestionar lista de amigos: dos secciones, Amigos (A3) y Solicitudes, con las pestañas Recibidas (A1 y A2)
+ * y Enviadas (A4). Lo que se muestra va en la URL para que la notificación de solicitud recibida abra "Recibidas" (CU40 V3).
  * Pendiente: CU30 – Buscar usuarios (agregar amigos desde acá) y CU07 – Mensajería entre dos usuarios.
  */
 export function AmigosPage() {
   const [parametros, setParametros] = useSearchParams();
   const pestanaActiva = pestanaDesdeLaUrl(parametros.get('pestana'));
+  const seccionActiva = seccionDePestana(pestanaActiva);
   const recibidasPendientes = useSolicitudesRecibidas();
   const [aviso, setAviso] = useState<Aviso>(null);
+  /** Al volver a Solicitudes se abre la última pestaña que se miró ahí. */
+  const [ultimaDeSolicitudes, setUltimaDeSolicitudes] = useState<PestanaDeSolicitudes>('recibidas');
 
-  function elegirPestana(pestana: PestanaDeAmigos) {
+  function mostrar(pestana: PestanaDeAmigos) {
     setAviso(null);
     setParametros(pestana === 'amigos' ? {} : { pestana });
+  }
+
+  function elegirSeccion(seccion: SeccionDeAmigos) {
+    if (seccion === seccionActiva) return;
+    if (pestanaActiva !== 'amigos') setUltimaDeSolicitudes(pestanaActiva);
+    mostrar(seccion === 'amigos' ? 'amigos' : ultimaDeSolicitudes);
   }
 
   return (
@@ -85,23 +98,39 @@ export function AmigosPage() {
 
       <section className="tarjeta amigos__contenido">
         <div className="pestanas" role="tablist" aria-label="Amigos y solicitudes">
-          {PESTANAS_DE_AMIGOS.map(({ pestana, etiqueta }) => (
+          {SECCIONES_DE_AMIGOS.map(({ seccion, etiqueta }) => (
             <button
-              key={pestana}
+              key={seccion}
               type="button"
               role="tab"
-              id={`pestana-${pestana}`}
-              aria-selected={pestana === pestanaActiva}
-              aria-controls={`panel-${pestana}`}
+              id={`seccion-${seccion}`}
+              aria-selected={seccion === seccionActiva}
+              aria-controls={`panel-${seccion}`}
               className="pestanas__pestana"
-              onClick={() => elegirPestana(pestana)}
+              onClick={() => elegirSeccion(seccion)}
             >
-              {etiquetaDePestana(pestana, etiqueta, recibidasPendientes)}
+              {etiquetaConPendientes(seccion, etiqueta, recibidasPendientes)}
             </button>
           ))}
         </div>
 
-        <div role="tabpanel" id={`panel-${pestanaActiva}`} aria-labelledby={`pestana-${pestanaActiva}`}>
+        <div role="tabpanel" id={`panel-${seccionActiva}`} aria-labelledby={`seccion-${seccionActiva}`}>
+          {seccionActiva === 'solicitudes' && (
+            <div className="pestanas-secundarias" role="tablist" aria-label="Solicitudes recibidas y enviadas">
+              {PESTANAS_DE_SOLICITUDES.map(({ pestana, etiqueta }) => (
+                <button
+                  key={pestana}
+                  type="button"
+                  role="tab"
+                  aria-selected={pestana === pestanaActiva}
+                  className="pestanas-secundarias__pestana"
+                  onClick={() => mostrar(pestana)}
+                >
+                  {etiquetaConPendientes(pestana, etiqueta, recibidasPendientes)}
+                </button>
+              ))}
+            </div>
+          )}
           {/* key: al cambiar de pestaña la lista arranca de cero */}
           <ListaDeLaPestana key={pestanaActiva} pestana={pestanaActiva} alAvisar={setAviso} />
         </div>
