@@ -41,6 +41,7 @@ const detalle = {
   pronostico: null,
   miRol: 'ninguno',
   opciones: ['verMapa'],
+  silenciada: null,
 };
 describe('CU09 H01 contrato del detalle', () => {
   for (const [nombre, valor] of [
@@ -62,6 +63,7 @@ describe('CU09 H01 contrato del detalle', () => {
     ['estado desconocido', { ...detalle, estado: 'finalizada' }],
     ['cupo inválido', { ...detalle, cupoMaximo: '5' }],
     ['costo inválido', { ...detalle, costoEstimadoCentesimos: 1.2 }],
+    ['silencio inválido', { ...detalle, silenciada: 'si' }],
   ]) {
     it('ER1: controla ' + nombre + ' aunque el HTTP sea 200', async () => {
       globalThis.__respuestaDetalle = valor;
