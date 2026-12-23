@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useEffect, useState } from 'react';
 import { Navigate, useParams } from 'react-router';
 import type { Perfil } from '../api/tipos';
@@ -122,9 +123,9 @@ function DatosDelPerfil({ perfil }: { perfil: Perfil }) {
           <button type="button" className="boton-secundario" disabled>
             Agregar amigo
           </button>
-          <button type="button" className="boton-secundario" disabled>
+          <Link to={`/mensajes/usuario/${perfil.id}`} className="boton-secundario">
             Enviar mensaje
-          </button>
+          </Link>
         </div>
       )}
     </section>

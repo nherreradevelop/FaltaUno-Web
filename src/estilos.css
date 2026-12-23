@@ -1,3 +1,4 @@
+@import './mensajeria/estilos.css';
 /* Estilo de los mockups (W01): tipografías Figtree y Bricolage Grotesque (licencia OFL, ver public/fonts) */
 @font-face {
   font-family: 'Figtree';
@@ -1853,6 +1854,27 @@ h2 {
   background: var(--color-primario-claro);
   color: var(--color-primario-oscuro);
 }
+.encabezado__enlace--mensajes {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.encabezado__indicador-mensajes {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
 .encabezado__crear {
   padding: 0 22px;
   height: 44px;
@@ -2334,6 +2356,27 @@ h2 {
   .encabezado__izquierda,
   .encabezado__derecha {
     gap: 0.75rem;
+  }
+  .encabezado__enlace--mensajes {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .encabezado__indicador-mensajes {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: 11px;
+    background: var(--color-primario);
+    color: var(--color-sobre-primario);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
   }
   .encabezado__crear {
     display: none;
