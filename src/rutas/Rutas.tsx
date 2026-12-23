@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { MensajesPage, ConversacionPage } from '../paginas/MensajesPage';
 import { CrearActividadPage } from '../paginas/CrearActividadPage';
+import { BuscarUsuariosPage } from '../paginas/BuscarUsuariosPage';
 import { AmigosPage } from '../paginas/AmigosPage';
 import { DetalleActividadPage } from '../paginas/DetalleActividadPage';
 import { ExplorarPage } from '../paginas/ExplorarPage';
@@ -37,6 +38,8 @@ const rutas = createBrowserRouter([
       { path: '/amigos', element: <AmigosPage /> },
       // CU04 FP y A1
       { path: '/perfil', element: <PerfilPage /> },
+      // CU30: antes de /usuarios/:id para que "buscar" no se tome como un id
+      { path: '/usuarios/buscar', element: <BuscarUsuariosPage /> },
       { path: '/usuarios/:id', element: <PerfilPage /> },
       // CU10 (va antes que /actividades/:id para que "crear" no se tome como un id)
       { path: '/actividades/crear', element: <CrearActividadPage /> },
