@@ -1,3 +1,4 @@
+@import './mensajeria/estilos.css';
 /* Estilo de los mockups (W01): tipografías Figtree y Bricolage Grotesque (licencia OFL, ver public/fonts) */
 @font-face {
   font-family: 'Figtree';
@@ -1659,6 +1660,37 @@ h2 {
   outline-offset: -2px;
 }
 
+/* CU06: pestañas dentro de una sección (Solicitudes → Recibidas / Enviadas), con forma de chip */
+.pestanas-secundarias {
+  display: flex;
+  gap: 8px;
+  padding: 12px 0 4px;
+}
+.pestanas-secundarias__pestana {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+  background: var(--color-superficie);
+  color: var(--color-texto-suave);
+  font-family: var(--fuente-texto);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+.pestanas-secundarias__pestana:hover {
+  color: var(--color-texto);
+}
+.pestanas-secundarias__pestana[aria-selected='true'] {
+  background: var(--color-primario-claro);
+  border-color: var(--color-primario);
+  color: var(--color-primario-oscuro);
+}
+.pestanas-secundarias__pestana:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
 /* CU21: junto a cada participante, con cuánto lo valoraste; abre el formulario. Área de 44px de alto */
 .estrellas {
   display: inline-flex;
@@ -1911,6 +1943,27 @@ h2 {
 .encabezado__enlace.active {
   background: var(--color-primario-claro);
   color: var(--color-primario-oscuro);
+}
+.encabezado__enlace--mensajes {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.encabezado__indicador-mensajes {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
 }
 .encabezado__crear {
   padding: 0 22px;
@@ -2393,6 +2446,27 @@ h2 {
   .encabezado__izquierda,
   .encabezado__derecha {
     gap: 0.75rem;
+  }
+  .encabezado__enlace--mensajes {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .encabezado__indicador-mensajes {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: 11px;
+    background: var(--color-primario);
+    color: var(--color-sobre-primario);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
   }
   .encabezado__crear {
     display: none;
@@ -3110,4 +3184,130 @@ h2 {
 .dialogo-remocion__motivo:focus {
   outline: 2px solid var(--color-primario);
   outline-offset: 1px;
+}
+/* ---------------------------------------------------------------- CU06 – Gestionar lista de amigos */
+/* Indicador de solicitudes recibidas junto a "Amigos" en el encabezado (RN9), igual al de la campana */
+.encabezado__indicador {
+  display: inline-block;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  vertical-align: middle;
+}
+.amigos {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.amigos__contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.amigos__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.amigos__renglon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-borde);
+}
+.amigos__renglon:last-child {
+  border-bottom: none;
+}
+/* Toda la zona del avatar y el nombre lleva al perfil: área táctil amplia */
+.amigos__usuario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  min-width: 0;
+  color: var(--color-texto);
+  text-decoration: none;
+}
+.amigos__usuario:hover .amigos__nombre {
+  text-decoration: underline;
+}
+.amigos__usuario:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.amigos__nombre {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.amigos__acciones {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+.amigos__vacio {
+  padding: 1rem 0;
+}
+.amigos__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.amigos__ver-mas {
+  align-self: center;
+}
+.amigos__esqueleto-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.amigos__esqueleto-nombre {
+  flex: 1;
+  height: 20px;
+}
+/* .boton no trae margen lateral: en estos renglones el botón principal ("Aceptar") lo necesita */
+.amigos__acciones .boton,
+.perfil__amistad .boton {
+  padding: 0 20px;
+}
+/* Opción de amistad en el perfil de otro usuario (CU06 RN6): sus piezas se acomodan en la fila de acciones */
+.perfil__amistad {
+  display: contents;
+}
+/* El aviso va abajo, en su propia línea, sin mover "Enviar mensaje" */
+.perfil__amistad .aviso-info,
+.perfil__amistad .aviso-error {
+  flex-basis: 100%;
+  order: 1;
+  margin: 0;
+}
+.perfil__amistad > span {
+  align-self: center;
+}
+.etiqueta--exito {
+  background: var(--color-exito-suave);
+  color: var(--color-exito);
+}
+@media (max-width: 640px) {
+  .amigos__renglon {
+    flex-wrap: wrap;
+  }
 }

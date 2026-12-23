@@ -1,5 +1,7 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
+import { MensajesPage, ConversacionPage } from '../paginas/MensajesPage';
 import { CrearActividadPage } from '../paginas/CrearActividadPage';
+import { AmigosPage } from '../paginas/AmigosPage';
 import { DetalleActividadPage } from '../paginas/DetalleActividadPage';
 import { ExplorarPage } from '../paginas/ExplorarPage';
 import { LoginPage } from '../paginas/LoginPage';
@@ -28,6 +30,11 @@ const rutas = createBrowserRouter([
       // CU08: la búsqueda de actividades es la pantalla principal con sesión
       { path: '/', element: <ExplorarPage /> },
       { path: '/mis-actividades', element: <MisActividadesPage /> },
+      { path: '/mensajes', element: <MensajesPage /> },
+      { path: '/mensajes/usuario/:usuarioId', element: <ConversacionPage /> },
+      { path: '/mensajes/:id', element: <ConversacionPage /> },
+      // CU06: amigos y solicitudes (?pestana=amigos|recibidas|enviadas)
+      { path: '/amigos', element: <AmigosPage /> },
       // CU04 FP y A1
       { path: '/perfil', element: <PerfilPage /> },
       { path: '/usuarios/:id', element: <PerfilPage /> },

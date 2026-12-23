@@ -1,15 +1,24 @@
 import type { DestinoNotificacion, Notificacion } from '../api/notificaciones';
 import { formatearFecha } from '../comun/formato';
+import { RUTA_SOLICITUDES_RECIBIDAS } from '../paginas/mensajesAmigos';
 
 /** Eventos del canal en tiempo real; los mismos nombres que usa la API (notificaciones.servicio.ts). */
 export const EVENTOS_EN_VIVO = {
   nueva: 'notificaciones:nueva',
   noLeidas: 'notificaciones:no-leidas',
+  /** La API retiró una notificación (CU06 A4 v3: se canceló la solicitud de amistad que avisaba). */
+  eliminada: 'notificaciones:eliminada',
 } as const;
 
 /** Lo que manda la API con cada notificación nueva (A3). */
 export interface AvisoDeNotificacionNueva {
   notificacion: Notificacion;
+  noLeidas: number;
+}
+
+/** Lo que manda la API al retirar una notificación. */
+export interface AvisoDeNotificacionEliminada {
+  id: string;
   noLeidas: number;
 }
 
@@ -32,6 +41,7 @@ export function etiquetaDelIcono(cantidad: number): string {
 export function rutaDeDestino(destino: DestinoNotificacion | null): string | null {
   if (destino === null) return null;
   if (destino.tipo === 'actividad') return `/actividades/${destino.id}`;
+  if (destino.tipo === 'solicitudesAmistad') return RUTA_SOLICITUDES_RECIBIDAS; // CU40 V3
   return `/usuarios/${destino.id}`;
 }
 
@@ -44,6 +54,12 @@ export function marcarLeidaEnLaLista(lista: Notificacion[], id: string): Notific
 export function agregarAlPrincipio(lista: Notificacion[], nueva: Notificacion): Notificacion[] {
   if (lista.some((notificacion) => notificacion.id === nueva.id)) return lista;
   return [nueva, ...lista];
+}
+
+/** CU06 A4 (v3): saca de la lista la notificación que la API retiró; si no estaba, la deja igual. */
+export function quitarNotificacion(lista: Notificacion[], id: string): Notificacion[] {
+  if (!lista.some((notificacion) => notificacion.id === id)) return lista;
+  return lista.filter((notificacion) => notificacion.id !== id);
 }
 
 const MINUTO_MS = 60 * 1000;

@@ -60,7 +60,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     const cierre = almacenSesion.prepararCierre();
     if (!cierre) return;
     const confirmadoEnServidor = await invalidarEnServidor(cierre.sesion.token);
-    // Pendiente: CU07 – cerrar la conexión en tiempo real de la mensajería (FP paso 7), cuando exista
+    // CU07: al cerrar la sesión se desmonta el proveedor compartido y se desconecta el socket.
     almacenSesion.cerrarPorElUsuario(confirmadoEnServidor, cierre);
   }, []);
 

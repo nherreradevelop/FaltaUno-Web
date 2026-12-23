@@ -246,6 +246,11 @@ function FilaDeParticipante({ participante, puedeRemover, valoraciones, usuarioA
           alPresionar={() => alValorar({ id: usuario.id, nombre: usuario.nombre })}
         />
       )}
+      {usuario && !esElUsuarioActual && (
+        <Link to={`/mensajes/usuario/${usuario.id}`} className="boton-secundario">
+          Enviar mensaje
+        </Link>
+      )}
       {/* CU09 A1 paso 3 y CU31 paso 2. E3: nunca sobre el organizador. Una cuenta cerrada no se puede remover (decisión del equipo) */}
       {puedeRemover && !participante.esOrganizador && usuario !== null && (
         <button
