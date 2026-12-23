@@ -13,6 +13,7 @@ import { IconoDeporte } from '../componentes/IconoDeporte';
 import { MapaDelRecorrido } from '../componentes/MapaDelRecorrido';
 import { TarjetaDePronostico } from '../componentes/TarjetaDePronostico';
 import { puntosDePartidaEnMapa } from '../comun/puntosDePartida';
+import type { ResultadoDeRemocionCerrada } from '../comun/remocionDeParticipante';
 import { ParticipantesDeActividad, useParticipantes, type EstadoParticipantes } from '../componentes/ParticipantesDeActividad';
 import { useMisValoraciones, type EstadoMisValoraciones } from '../componentes/ValoracionesDeActividad';
 import {
@@ -100,9 +101,9 @@ function PantallaDetalle({ actividadId }: { actividadId: string }) {
    * CU11 FP paso 10 (y E1/E2/E3): avisa el resultado y recarga el detalle sin mostrar el esqueleto,
    * así se ve "Ya estás anotado" y los cupos actualizados (FP paso 8).
    */
-  const alTerminarIncorporacion = useCallback(
-    (resultado: ResultadoAlUnirse) => {
-      setAviso({ tipo: resultado.tipo === 'unido' ? 'exito' : 'error', mensaje: resultado.mensaje });
+  const recargarConAviso = useCallback(
+    (nuevoAviso: AvisoDeIncorporacion) => {
+      setAviso(nuevoAviso);
       obtenerDetalleDeActividad(actividadId)
         .then((actividad) => {
           setEstado({ tipo: 'listo', actividad });
@@ -111,6 +112,21 @@ function PantallaDetalle({ actividadId }: { actividadId: string }) {
         .catch((error: unknown) => setEstado(clasificarErrorDeActividad(error)));
     },
     [actividadId],
+  );
+
+  const alTerminarIncorporacion = useCallback(
+    (resultado: ResultadoAlUnirse) =>
+      recargarConAviso({ tipo: resultado.tipo === 'unido' ? 'exito' : 'error', mensaje: resultado.mensaje }),
+    [recargarConAviso],
+  );
+
+  /** CU31 paso 9, E1 y E2: avisa el resultado y recarga, así se ven la lista y los cupos actualizados. */
+  const alTerminarRemocion = useCallback(
+    (resultado: ResultadoDeRemocionCerrada) => {
+      if (resultado.tipo === 'sesionVencida') return; // el cliente HTTP ya cerró la sesión y el router lleva al login
+      recargarConAviso({ tipo: resultado.tipo === 'removido' ? 'exito' : 'error', mensaje: resultado.mensaje });
+    },
+    [recargarConAviso],
   );
 
   // CU09 E2: se informa que la actividad no está disponible y se vuelve al inicio
@@ -152,6 +168,7 @@ function PantallaDetalle({ actividadId }: { actividadId: string }) {
           actividad={estado.actividad}
           silencio={silencio}
           alTerminarIncorporacion={alTerminarIncorporacion}
+          alTerminarRemocion={alTerminarRemocion}
         />
       )}
     </main>
@@ -213,9 +230,10 @@ interface PropsDetalle {
   actividad: DetalleActividad;
   silencio: SilencioDeActividad;
   alTerminarIncorporacion: (resultado: ResultadoAlUnirse) => void;
+  alTerminarRemocion: (resultado: ResultadoDeRemocionCerrada) => void;
 }
 
-function DetalleDeLaActividad({ actividad, silencio, alTerminarIncorporacion }: PropsDetalle) {
+function DetalleDeLaActividad({ actividad, silencio, alTerminarIncorporacion, alTerminarRemocion }: PropsDetalle) {
   const participantes = useParticipantes(actividad.id, actividad.opciones.includes('verParticipantes'));
   // CU21: solo si la API ofrece valorar (actividad Iniciada o Archivada y el usuario forma parte, RN5)
   const puedeValorar = actividad.opciones.includes('valorar');
@@ -251,6 +269,7 @@ function DetalleDeLaActividad({ actividad, silencio, alTerminarIncorporacion }: 
           valoraciones={puedeValorar ? valoraciones : null}
           pestanaActiva={pestanaActiva}
           alElegirPestana={setPestanaActiva}
+          alTerminarRemocion={alTerminarRemocion}
         />
       </aside>
 
@@ -546,10 +565,11 @@ interface PropsPestanas {
   valoraciones: EstadoMisValoraciones | null;
   pestanaActiva: PestanaDeActividad;
   alElegirPestana: (pestana: PestanaDeActividad) => void;
+  alTerminarRemocion: (resultado: ResultadoDeRemocionCerrada) => void;
 }
 
 /** Participantes (A1), Chat y Gastos en la misma pantalla, como pestañas. */
-function Pestanas({ actividad, participantes, valoraciones, pestanaActiva, alElegirPestana }: PropsPestanas) {
+function Pestanas({ actividad, participantes, valoraciones, pestanaActiva, alElegirPestana, alTerminarRemocion }: PropsPestanas) {
   const pestanas = pestanasDisponibles(actividad.opciones);
   const definicionActiva = pestanas.find(({ pestana }) => pestana === pestanaActiva) ?? pestanas[0];
 
@@ -569,6 +589,7 @@ function Pestanas({ actividad, participantes, valoraciones, pestanaActiva, alEle
           actividad={actividad}
           participantes={participantes}
           valoraciones={valoraciones}
+          alTerminarRemocion={alTerminarRemocion}
         />
       </section>
     );
@@ -599,6 +620,7 @@ function Pestanas({ actividad, participantes, valoraciones, pestanaActiva, alEle
           actividad={actividad}
           participantes={participantes}
           valoraciones={valoraciones}
+          alTerminarRemocion={alTerminarRemocion}
         />
       </div>
     </section>
@@ -618,20 +640,22 @@ interface PropsContenido {
   actividad: DetalleActividad;
   participantes: EstadoParticipantes;
   valoraciones: EstadoMisValoraciones | null;
+  alTerminarRemocion: (resultado: ResultadoDeRemocionCerrada) => void;
 }
 
-function ContenidoDePestana({ definicion, actividad, participantes, valoraciones }: PropsContenido) {
+function ContenidoDePestana({ definicion, actividad, participantes, valoraciones, alTerminarRemocion }: PropsContenido) {
   if (definicion.pestana === 'gastos') return <GastosDeActividad key={actividad.id} actividadId={actividad.id} />;
   // Pendiente: CU16 (chat grupal) y CU34 (gastos y balances)
   if (definicion.casoDeUsoPendiente !== null) {
     return <p className="texto-suave">Disponible con el {definicion.casoDeUsoPendiente}.</p>;
   }
-  // CU09 A1: con la opción de remover si es el organizador (pendiente CU31) y las valoraciones (CU21)
+  // CU09 A1: con la opción de remover si es el organizador (CU31) y las valoraciones (CU21)
   return (
     <ParticipantesDeActividad
       actividadId={actividad.id}
       lista={participantes}
       puedeRemover={actividad.opciones.includes('removerParticipantes')}
+      alTerminarRemocion={alTerminarRemocion}
       valoraciones={valoraciones}
     />
   );
