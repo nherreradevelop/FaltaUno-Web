@@ -48,7 +48,7 @@ const CANDIDATAS_A_ACCION_PRINCIPAL: OpcionPendiente[] = [
 /** Acciones de un toque, como íconos junto al título. */
 export const ACCIONES_RAPIDAS: OpcionPendiente[] = [
   { opcion: 'compartir', etiqueta: 'Compartir', casoDeUso: 'CU19' }, // Pendiente: CU19
-  { opcion: 'silenciar', etiqueta: 'Silenciar', casoDeUso: 'CU20' }, // Pendiente: CU20
+  { opcion: 'silenciar', etiqueta: 'Silenciar', casoDeUso: 'CU20' }, // el botón lo arma BotonDeSilencio
 ];
 
 /** El resto, dentro del menú "Más opciones" (⋯). Las peligrosas al final, para no tocarlas por error. */

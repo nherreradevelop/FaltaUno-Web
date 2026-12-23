@@ -227,6 +227,19 @@ export function unirseAActividad(actividadId: string, datos: DatosUnirseActivida
   });
 }
 
+/** CU20 FP paso 7 y A1 paso 4: la preferencia que guardó la API. */
+export interface Silencio {
+  silenciada: boolean;
+}
+
+/** CU20 FP (silenciada: true) y A1 (false). Fija el valor, así que reintentar no lo alterna (RN7, RNF-10). */
+export function cambiarSilencio(actividadId: string, silenciada: boolean): Promise<Silencio> {
+  return pedir<Silencio>(`/api/actividades/${encodeURIComponent(actividadId)}/silencio`, {
+    metodo: 'PUT',
+    cuerpo: { silenciada },
+  });
+}
+
 /** CU31 paso 9: cupos de la actividad después de la remoción. */
 export interface Remocion {
   actividadId: string;
