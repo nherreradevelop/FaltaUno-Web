@@ -1,16 +1,18 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import type { Deporte } from '../api/tipos';
 import { listarDeportes } from '../api/deportes';
 import { buscarUsuarios, type UsuarioEncontrado } from '../api/usuarios';
 import { agregarPagina } from './mensajesAmigos';
 import { Avatar } from '../componentes/Avatar';
+import { BarraDeBusqueda } from '../componentes/BarraDeBusqueda';
 import { formatearValoracion } from '../comun/formato';
 import {
   alternarDeporte,
   deportesATexto,
   deportesDesdeTexto,
   errorDelTextoDeBusqueda,
+  ESPERA_DE_BUSQUEDA_MS,
   etiquetaDeRelacion,
   MENSAJES_BUSQUEDA,
   mensajeSinResultados,
@@ -31,7 +33,7 @@ type EstadoBusqueda =
     };
 
 /**
- * W – CU30 Buscar usuarios. Lo buscado y los deportes elegidos van en la URL (?texto=&deportes=1,3):
+ * W – CU30 Buscar usuarios: busca mientras se escribe. Lo buscado y los deportes elegidos van en la URL (?texto=&deportes=1,3):
  * al volver del perfil de un resultado (A2) se ve la misma búsqueda.
  */
 export function BuscarUsuariosPage() {
@@ -45,6 +47,8 @@ export function BuscarUsuariosPage() {
   const [errorDelCampo, setErrorDelCampo] = useState<string | null>(null);
   const [estado, setEstado] = useState<EstadoBusqueda>({ tipo: 'sinBuscar' });
   const [intento, setIntento] = useState(0);
+  /** Cambia con cada búsqueda: un "Ver más" de la anterior no se mezcla con los resultados nuevos. */
+  const numeroDeBusqueda = useRef(0);
 
   // FP pasos 6 y 7, A1 paso 2: cada búsqueda o cambio de deportes vuelve a pedir la primera página
   useEffect(() => {
@@ -53,6 +57,7 @@ export function BuscarUsuariosPage() {
       return;
     }
     let vigente = true;
+    numeroDeBusqueda.current += 1;
     setEstado({ tipo: 'cargando' });
     buscarUsuarios(textoBuscado, deportesDesdeTexto(claveDeportes), 1)
       .then(({ usuarios, hayMas }) => {
@@ -67,15 +72,36 @@ export function BuscarUsuariosPage() {
     };
   }, [hayBusqueda, textoBuscado, claveDeportes, intento]);
 
-  /** FP paso 4: confirmar la búsqueda (botón o Enter). */
+  /** Deja la búsqueda en la URL sin sumar una entrada al historial por cada letra. */
+  const confirmar = useCallback(
+    (nuevoTexto: string) => {
+      const nuevos: Record<string, string> = {};
+      if (nuevoTexto !== '') nuevos.texto = nuevoTexto;
+      if (claveDeportes !== '') nuevos.deportes = claveDeportes;
+      setParametros(nuevos, { replace: true });
+    },
+    [claveDeportes, setParametros],
+  );
+
+  // FP pasos 3 a 5: con una pausa al escribir se busca solo; con menos letras que el mínimo se vuelve al inicio
+  useEffect(() => {
+    const escrito = errorDelTextoDeBusqueda(texto) === null ? texto.trim() : '';
+    if (escrito === textoBuscado) return;
+    const temporizador = setTimeout(() => confirmar(escrito), ESPERA_DE_BUSQUEDA_MS);
+    return () => clearTimeout(temporizador);
+  }, [texto, textoBuscado, confirmar]);
+
+  function cambiarTexto(nuevoTexto: string) {
+    setErrorDelCampo(null);
+    setTexto(nuevoTexto);
+  }
+
+  /** FP paso 4: con Enter se busca sin esperar la pausa. */
   function buscar(evento: FormEvent) {
     evento.preventDefault();
     const error = errorDelTextoDeBusqueda(texto);
     setErrorDelCampo(error);
-    if (error !== null) return;
-    const nuevos: Record<string, string> = { texto: texto.trim() };
-    if (claveDeportes !== '') nuevos.deportes = claveDeportes;
-    setParametros(nuevos);
+    if (error === null) confirmar(texto.trim());
   }
 
   /** A1 paso 1. */
@@ -88,9 +114,11 @@ export function BuscarUsuariosPage() {
 
   async function verMas() {
     if (estado.tipo !== 'listo') return;
+    const busqueda = numeroDeBusqueda.current;
     setEstado({ ...estado, cargandoMas: true, errorAlVerMas: false });
     try {
       const siguiente = await buscarUsuarios(textoBuscado, deportesElegidos, estado.pagina + 1);
+      if (busqueda !== numeroDeBusqueda.current) return;
       setEstado((anterior) =>
         anterior.tipo === 'listo'
           ? {
@@ -103,6 +131,7 @@ export function BuscarUsuariosPage() {
           : anterior,
       );
     } catch {
+      if (busqueda !== numeroDeBusqueda.current) return;
       setEstado((anterior) => (anterior.tipo === 'listo' ? { ...anterior, cargandoMas: false, errorAlVerMas: true } : anterior));
     }
   }
@@ -117,27 +146,17 @@ export function BuscarUsuariosPage() {
       <section className="tarjeta busqueda-usuarios__contenido">
         {/* FP paso 2 */}
         <form className="busqueda-usuarios__formulario" onSubmit={buscar} noValidate role="search">
-          <div className="campo busqueda-usuarios__campo">
-            <label htmlFor="busqueda-usuarios-texto">Nombre</label>
-            <input
-              id="busqueda-usuarios-texto"
-              type="search"
-              value={texto}
-              onChange={(evento) => setTexto(evento.target.value)}
-              placeholder="Por ejemplo, Ana"
-              autoComplete="off"
-              aria-invalid={errorDelCampo !== null}
-              aria-describedby={errorDelCampo !== null ? 'busqueda-usuarios-error' : undefined}
-            />
-            {errorDelCampo !== null && (
-              <span id="busqueda-usuarios-error" className="campo__error">
-                {errorDelCampo}
-              </span>
-            )}
-          </div>
-          <button type="submit" className="boton" disabled={estado.tipo === 'cargando'}>
-            {estado.tipo === 'cargando' ? 'Buscando…' : 'Buscar'}
-          </button>
+          <BarraDeBusqueda
+            texto={texto}
+            etiqueta="Buscar por nombre"
+            alCambiar={cambiarTexto}
+            idDelError={errorDelCampo !== null ? 'busqueda-usuarios-error' : undefined}
+          />
+          {errorDelCampo !== null && (
+            <span id="busqueda-usuarios-error" className="campo__error">
+              {errorDelCampo}
+            </span>
+          )}
         </form>
 
         {hayBusqueda && <FiltroDeDeportes elegidos={deportesElegidos} alCambiar={cambiarDeporte} />}

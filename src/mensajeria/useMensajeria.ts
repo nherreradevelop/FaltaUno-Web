@@ -13,6 +13,7 @@ import { refrescarMensajeria, suscribirMensajeria } from '../comun/actualizacion
 import { useSesion } from '../sesion/SesionContexto';
 import { nuevoIdEnvio } from './nuevoIdEnvio';
 import { guardarBorrador, obtenerBorrador } from './borradores';
+import { clasificarFalloDeEnvio, type FalloDeEnvio } from './presentacion';
 
 const mensajeError = (error: unknown) => (error instanceof Error ? error.message : 'No pudimos cargar los mensajes. Reintentá.');
 
@@ -76,6 +77,8 @@ export function useConversacion(id?: string, destinatarioId?: string) {
   const [cargando, setCargando] = useState(true);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Aparte del error de carga: el texto se conserva y se reintenta el mismo envío (ER1, RNF-10). */
+  const [falloDeEnvio, setFalloDeEnvio] = useState<FalloDeEnvio | null>(null);
   const [antesDe, setAntesDe] = useState<number | null>(null);
   const datos = useRef({ chat: null as ConversacionChat | null, mensajes: [] as MensajeChat[] });
   const vigente = useRef(false);
@@ -192,7 +195,7 @@ export function useConversacion(id?: string, destinatarioId?: string) {
     if (envioActivo.current || !actual?.interlocutor.id || actual.soloLectura) return;
     const maximo = actual.maxCaracteres;
     if (!texto.trim() || Array.from(texto).length > maximo) {
-      setError(`Escribí un mensaje de hasta ${maximo} caracteres.`);
+      setFalloDeEnvio({ mensaje: `Escribí un mensaje de hasta ${maximo} caracteres.`, sePuedeReintentar: false });
       return;
     }
     if (!pendiente.current || pendiente.current.contenido !== texto) pendiente.current = { contenido: texto, id: nuevoIdEnvio() };
@@ -200,6 +203,7 @@ export function useConversacion(id?: string, destinatarioId?: string) {
     guardarBorrador(claveBorrador, { texto, pendiente: envio });
     envioActivo.current = true;
     setEnviando(true);
+    setFalloDeEnvio(null);
     try {
       const mensaje = await enviarMensaje(actual.interlocutor.id, envio.contenido, envio.id);
       if (!vigente.current) return;
@@ -213,7 +217,7 @@ export function useConversacion(id?: string, destinatarioId?: string) {
       guardarBorrador(claveBorrador, { texto: '', pendiente: null });
       refrescarMensajeria(usuarioId);
     } catch (fallo) {
-      if (vigente.current) setError(mensajeError(fallo));
+      if (vigente.current) setFalloDeEnvio(clasificarFalloDeEnvio(fallo));
     } finally {
       envioActivo.current = false;
       if (vigente.current) setEnviando(false);
@@ -253,6 +257,7 @@ export function useConversacion(id?: string, destinatarioId?: string) {
     cargando,
     enviando,
     error,
+    falloDeEnvio,
     hayMas: antesDe !== null,
     enviar,
     marcarVisible,

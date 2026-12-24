@@ -90,6 +90,8 @@ export function ExplorarPage() {
     };
   }, []);
 
+  const noSePuedeBuscar = filtrosAplicados === null && errorFiltros !== null;
+
   const errores = filtros ? validarFiltros(filtros) : {};
 
   useEffect(() => {
@@ -122,7 +124,7 @@ export function ExplorarPage() {
             alCambiar={setFiltros}
           />
         ) : (
-          <p className="texto-suave">Cargando tus filtros…</p>
+          !errorFiltros && <p className="texto-suave">Cargando tus filtros…</p>
         )}
 
         {aviso && (
@@ -149,11 +151,13 @@ export function ExplorarPage() {
           </div>
         )}
 
-        {ubicacion === undefined ? (
-          <EsqueletoDeActividades />
-        ) : (
-          <SeccionesDelDashboard filtrosAplicados={filtrosAplicados} ubicacion={ubicacion} />
-        )}
+        {/* Sin filtros no se busca nada: se ve solo el error con "Reintentar", no una carga que nunca termina */}
+        {!noSePuedeBuscar &&
+          (ubicacion === undefined ? (
+            <EsqueletoDeActividades />
+          ) : (
+            <SeccionesDelDashboard filtrosAplicados={filtrosAplicados} ubicacion={ubicacion} />
+          ))}
       </section>
     </main>
   );

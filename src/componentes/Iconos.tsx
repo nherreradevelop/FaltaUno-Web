@@ -87,3 +87,84 @@ export function IconoRemover() {
     </svg>
   );
 }
+
+/** Globito de chat: enviar mensaje (CU07). */
+export function IconoMensaje() {
+  return (
+    <svg {...PROPS_SVG} width={20} height={20}>
+      <path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 20l1.6-4.4A7.5 7.5 0 1 1 20 11.5z" />
+    </svg>
+  );
+}
+
+/** Lápiz: empezar una conversación (CU07). */
+export function IconoRedactar() {
+  return (
+    <svg {...PROPS_SVG} width={20} height={20}>
+      <path d="M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6" />
+      <path d="M9.5 14.5 10 12l8-8 2.5 2.5-8 8z" />
+    </svg>
+  );
+}
+
+export function IconoCerrar() {
+  return (
+    <svg {...PROPS_SVG} width={20} height={20}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}
+
+export function IconoBuscar() {
+  return (
+    <svg {...PROPS_SVG}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </svg>
+  );
+}
+
+export function IconoPersona() {
+  return (
+    <svg {...PROPS_SVG} width={20} height={20}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+    </svg>
+  );
+}
+
+export function IconoAgregarAmigo() {
+  return (
+    <svg {...PROPS_SVG} width={20} height={20}>
+      <circle cx="10" cy="8" r="4" />
+      <path d="M3 20c1-3.8 3.8-5.5 7-5.5 1.5 0 2.9.4 4.1 1.1M18 14v6M15 17h6" />
+    </svg>
+  );
+}
+
+export function IconoEliminarAmigo() {
+  return (
+    <svg {...PROPS_SVG} width={20} height={20}>
+      <circle cx="10" cy="8" r="4" />
+      <path d="M3 20c1-3.8 3.8-5.5 7-5.5 1.5 0 2.9.4 4.1 1.1M15 18h6" />
+    </svg>
+  );
+}
+
+export function IconoCandado() {
+  return (
+    <svg {...PROPS_SVG} width={20} height={20}>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </svg>
+  );
+}
+
+export function IconoAlerta() {
+  return (
+    <svg {...PROPS_SVG} width={20} height={20}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5v5M12 16.3v.1" />
+    </svg>
+  );
+}

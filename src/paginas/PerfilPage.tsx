@@ -1,4 +1,3 @@
-import { Link } from 'react-router';
 import { useEffect, useState } from 'react';
 import { Navigate, useParams } from 'react-router';
 import type { Perfil, PerfilPublico } from '../api/tipos';
@@ -7,6 +6,7 @@ import { refrescarAmigos } from '../comun/actualizacionesAmigos';
 import { obtenerMiPerfil, obtenerPerfilDeUsuario } from '../api/usuarios';
 import { formatearCantidadActividades, formatearCantidadValoraciones, formatearValoracion } from '../comun/formato';
 import { Avatar } from '../componentes/Avatar';
+import { BotonDeMensaje } from '../componentes/BotonDeMensaje';
 import { BotonCerrarSesion } from '../componentes/BotonCerrarSesion';
 import { HistorialDeActividades } from '../componentes/HistorialDeActividades';
 import { useSesion } from '../sesion/SesionContexto';
@@ -124,9 +124,7 @@ function DatosDelPerfil({ perfil }: { perfil: Perfil }) {
       {!perfil.esPropio && (
         <div className="perfil__acciones">
           <OpcionDeAmistad perfil={perfil} />
-          <Link to={`/mensajes/usuario/${perfil.id}`} className="boton-secundario">
-            Enviar mensaje
-          </Link>
+          <BotonDeMensaje usuarioId={perfil.id} nombre={perfil.nombre} />
         </div>
       )}
     </section>

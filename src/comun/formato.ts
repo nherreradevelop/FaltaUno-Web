@@ -25,6 +25,14 @@ export function formatearFecha(fechaIso: string): string {
   });
 }
 
+/** Mes y año, para fechas donde el día no importa: "mar 2026". */
+export function formatearMes(fechaIso: string): string {
+  return new Date(fechaIso)
+    .toLocaleDateString('es-UY', { month: 'short', year: 'numeric', timeZone: ZONA_HORARIA })
+    .replace(/\./g, '')
+    .replace(' de ', ' ');
+}
+
 /** Iniciales para el avatar cuando el usuario no tiene foto: "Martina Rodríguez" → "MR". */
 export function iniciales(nombre: string): string {
   const palabras = nombre.trim().split(/\s+/).filter(Boolean);
@@ -62,7 +70,7 @@ export function urlDeFotoAlTamano(fotoUrl: string, tamanoEnPixeles: number): str
 }
 
 // Las actividades se desarrollan en Uruguay: la fecha y la hora se muestran siempre en hora de Montevideo
-const ZONA_HORARIA = 'America/Montevideo';
+export const ZONA_HORARIA = 'America/Montevideo';
 
 /** CU08: fecha y hora de inicio en la tarjeta de la búsqueda, abreviadas: "mié 11 nov · 07:30". */
 export function formatearFechaHoraCorta(fechaIso: string): string {

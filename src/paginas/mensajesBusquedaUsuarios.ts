@@ -8,6 +8,9 @@ import type { RelacionDeAmistad } from '../api/tipos';
 /** CU30 FP paso 5 (acordado con el equipo): el texto a buscar tiene al menos 2 letras. */
 export const LARGO_MINIMO_BUSQUEDA = 2;
 
+/** Se busca mientras se escribe, después de esta pausa (la API admite 60 búsquedas por minuto, RNF-11). */
+export const ESPERA_DE_BUSQUEDA_MS = 400;
+
 /** Textos al usuario (CU30). Los que la ficha no fija se acordaron al implementar. */
 export const MENSAJES_BUSQUEDA = {
   inicio: 'Buscá a otros usuarios por su nombre para ver su perfil, agregarlos como amigos o escribirles.',

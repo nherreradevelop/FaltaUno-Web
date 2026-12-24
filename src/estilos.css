@@ -18,6 +18,8 @@
 :root {
   color-scheme: light dark;
   /* Neutros */
+  /* Ancho máximo de las pantallas con varias columnas. El encabezado no lo usa: va de punta a punta */
+  --ancho-contenido: 1760px;
   --color-fondo: #fff7ed;
   --color-superficie: #ffffff; /* tarjetas, inputs, menús */
   --color-superficie-sutil: #f3e9dc; /* esqueletos de carga */
@@ -142,6 +144,14 @@
     background: var(--color-primario-claro);
     color: var(--color-texto);
   }
+  /* El color de siempre es el mismo que el fondo de la portada de noche: el párrafo no se veía */
+  .login .login__lema p {
+    color: var(--color-primario-oscuro);
+  }
+  /* De noche el azul primario es claro: a pleno, los textos de abajo casi no se leían sobre la ola */
+  .login__ola-agua {
+    opacity: 0.3;
+  }
   .login__portada .logo--oscuro .logo__nombre {
     color: var(--color-texto);
   }
@@ -159,6 +169,18 @@ body {
   background: var(--color-fondo);
   color: var(--color-texto);
   font-family: var(--fuente-texto);
+}
+/*
+ * El fondo va en una capa propia: si no, el navegador pinta por separado las zonas con contenido y las vacías,
+ * y en algunas pantallas quedan de un tono apenas distinto, con un corte horizontal visible en modo noche.
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-fondo);
+  will-change: transform;
 }
 
 a {
@@ -255,6 +277,16 @@ h2 {
   line-height: 1.4;
 }
 
+.aviso-exito {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--color-exito-suave);
+  color: var(--color-exito);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
 .aviso-info {
   margin: 0;
   padding: 12px 14px;
@@ -443,7 +475,7 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 2rem;
+  padding: 14px 1.5rem;
   background: var(--color-superficie);
   border-bottom: 1px solid var(--color-borde);
 }
@@ -769,6 +801,11 @@ h2 {
   font-size: 17px;
   font-weight: 700;
   line-height: 1.4;
+}
+.dialogo__detalle {
+  margin: -10px 0 20px;
+  line-height: 1.45;
+  color: var(--color-texto-suave);
 }
 .dialogo__acciones {
   display: flex;
@@ -1612,6 +1649,9 @@ h2 {
   font-size: 15px;
   color: var(--color-texto);
 }
+.menu-opciones__item--peligro:hover {
+  color: var(--color-error);
+}
 .menu-opciones__item:disabled {
   opacity: var(--opacidad-deshabilitado);
   cursor: not-allowed;
@@ -1658,37 +1698,6 @@ h2 {
 .pestanas__pestana:focus-visible {
   outline: 2px solid var(--color-primario);
   outline-offset: -2px;
-}
-
-/* CU06: pestañas dentro de una sección (Solicitudes → Recibidas / Enviadas), con forma de chip */
-.pestanas-secundarias {
-  display: flex;
-  gap: 8px;
-  padding: 12px 0 4px;
-}
-.pestanas-secundarias__pestana {
-  min-height: 44px;
-  padding: 8px 16px;
-  border: 1px solid var(--color-borde);
-  border-radius: 999px;
-  background: var(--color-superficie);
-  color: var(--color-texto-suave);
-  font-family: var(--fuente-texto);
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-}
-.pestanas-secundarias__pestana:hover {
-  color: var(--color-texto);
-}
-.pestanas-secundarias__pestana[aria-selected='true'] {
-  background: var(--color-primario-claro);
-  border-color: var(--color-primario);
-  color: var(--color-primario-oscuro);
-}
-.pestanas-secundarias__pestana:focus-visible {
-  outline: 2px solid var(--color-primario);
-  outline-offset: 2px;
 }
 
 /* CU21: junto a cada participante, con cuánto lo valoraste; abre el formulario. Área de 44px de alto */
@@ -1838,6 +1847,18 @@ h2 {
   }
   .actividad__dato {
     padding: 12px;
+  }
+}
+/* En el celular, "Participantes" no entraba en su recuadro: algo más de ancho para ese y letra un poco más chica */
+@media (max-width: 540px) {
+  .actividad__dato {
+    padding: 12px 10px;
+  }
+  .actividad__resumen > .actividad__lugares {
+    flex-grow: 1.25;
+  }
+  .actividad__dato-valor {
+    font-size: 14px;
   }
 }
 
@@ -2004,7 +2025,8 @@ h2 {
 
 /* --- CU08 Explorar (W02) --- */
 .explorar {
-  max-width: 80rem;
+  max-width: var(--ancho-contenido);
+  box-sizing: border-box;
   margin: 0 auto;
   padding: 2rem 1.5rem 3rem;
 }
@@ -2267,11 +2289,17 @@ h2 {
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   gap: 1rem;
 }
 .resultados__lista > li {
   display: flex;
+  min-width: 0;
+}
+/* Con aire respecto de las tarjetas y centrado: es de la lista, no de la última tarjeta */
+.resultados__ver-mas {
+  align-self: center;
+  margin-top: 8px;
 }
 .resultados__vacio {
   display: flex;
@@ -2293,6 +2321,7 @@ h2 {
 .tarjeta-actividad {
   position: relative;
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -2313,7 +2342,8 @@ h2 {
 .tarjeta-actividad__cabecera,
 .tarjeta-actividad__pie,
 .tarjeta-actividad__organizador,
-.tarjeta-actividad__sumarme {
+.tarjeta-actividad__sumarme,
+.tarjeta-actividad__detalle {
   position: relative;
   z-index: 1;
 }
@@ -2350,6 +2380,13 @@ h2 {
 .tarjeta-actividad__nombre {
   margin: 0;
   font-size: 1.35rem;
+  line-height: 1.25;
+  /* Hasta dos líneas: un nombre larguísimo no estira toda la fila */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 .tarjeta-actividad__lugar {
   margin: 0;
@@ -2366,21 +2403,52 @@ h2 {
   flex-wrap: wrap;
   gap: 8px;
 }
+/* Desde los cupos hacia abajo va pegado al borde inferior: así queda a la misma altura en toda la fila */
 .tarjeta-actividad__lugares {
+  margin-top: auto;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+.tarjeta-actividad__lugares > .texto-suave {
+  white-space: nowrap;
+}
+.tarjeta-actividad__lugares .lugares {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+}
+.tarjeta-actividad__lugares .lugares__punto {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+}
+.tarjeta-actividad__lugares .lugares__punto--libre {
+  border-color: var(--color-acento);
+}
+.lugares__resto {
+  margin-left: 2px;
+  color: var(--color-texto-suave);
+  font-size: 13px;
+  font-weight: 700;
+}
+.tarjeta-actividad__limite {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   font-size: 15px;
 }
+.tarjeta-actividad__limite .texto-suave {
+  font-size: 13px;
+}
 .tarjeta-actividad__pie {
-  margin-top: auto;
   padding-top: 12px;
   border-top: 1px solid var(--color-borde);
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 12px;
 }
 .tarjeta-actividad__organizador {
@@ -2391,17 +2459,27 @@ h2 {
   font-size: 15px;
 }
 .tarjeta-actividad__nombre-organizador {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 700;
 }
+.tarjeta-actividad__pie .tarjeta-actividad__detalle {
+  align-self: stretch;
+}
 .tarjeta-actividad__valoracion {
+  margin-left: auto;
+  white-space: nowrap;
   color: var(--color-texto-suave);
   font-weight: 600;
 }
 .tarjeta-actividad__sumarme {
-  height: 40px;
+  height: 44px;
   padding: 0 22px;
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
   border-radius: 999px;
   background: var(--color-primario);
   color: var(--color-sobre-primario);
@@ -2440,9 +2518,6 @@ h2 {
   .filtros__empuje {
     display: none;
   }
-  .encabezado {
-    padding: 12px 1rem;
-  }
   .encabezado__izquierda,
   .encabezado__derecha {
     gap: 0.75rem;
@@ -2468,8 +2543,63 @@ h2 {
     font-weight: 700;
     line-height: 1;
   }
-  .encabezado__crear {
+  /* Dos filas: arriba el logo y las acciones; abajo la navegación, en una sola línea */
+  .encabezado {
+    position: relative;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 12px 1rem;
+  }
+  .encabezado__izquierda {
+    display: contents;
+  }
+  .encabezado__navegacion {
+    order: 3;
+    flex: 1 0 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .encabezado__enlace {
+    flex-shrink: 0;
+  }
+  /* El panel se ubica respecto del encabezado: junto a la campana quedaba cortado por la izquierda */
+  .notificaciones {
+    position: static;
+  }
+  .notificaciones__panel {
+    top: 64px;
+    right: 1rem;
+  }
+}
+
+/* El espacio inicial se conserva aunque el botón sea flex */
+.encabezado__solo-ancho {
+  white-space: pre;
+}
+@media (max-width: 540px) {
+  .encabezado__solo-ancho {
     display: none;
+  }
+  .encabezado__navegacion {
+    justify-content: space-between;
+    align-items: center;
+    gap: 0;
+  }
+  .encabezado__enlace {
+    padding: 10px 6px;
+    font-size: 14px;
+  }
+  .encabezado__enlace--mensajes {
+    gap: 4px;
+  }
+  .encabezado__indicador-mensajes,
+  .encabezado__indicador {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    margin-left: 2px;
+    font-size: 11px;
+    line-height: 18px;
   }
 }
 
@@ -3051,7 +3181,8 @@ h2 {
 
 /* CU42: listado propio de actividades iniciadas. */
 .mis-actividades {
-  max-width: 1100px;
+  max-width: var(--ancho-contenido);
+  box-sizing: border-box;
   margin: 0 auto;
   padding: 32px 24px;
 }
@@ -3065,40 +3196,12 @@ h2 {
 .mis-actividades h1 {
   margin: 0 0 8px;
 }
-.mis-actividades h2 {
-  margin-bottom: 20px;
-}
-.mis-actividades__lista {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
-  gap: 20px;
-  list-style: none;
-  padding: 0;
-}
-.mis-actividades__tarjeta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 24px;
-}
-.mis-actividades__tarjeta h3,
-.mis-actividades__tarjeta p {
-  margin: 0;
-}
-.mis-actividades__tarjeta .enlace-boton {
-  margin-top: auto;
-  min-height: 44px;
-}
-.mis-actividades__etiquetas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.mis-actividades__seccion + .mis-actividades__seccion {
+  margin-top: 40px;
 }
 .mis-actividades__vacio,
 .mis-actividades__error {
   padding: 24px;
-  margin-bottom: 20px;
 }
 @media (max-width: 600px) {
   .mis-actividades {
@@ -3107,13 +3210,6 @@ h2 {
   .mis-actividades__encabezado {
     align-items: flex-start;
     flex-direction: column;
-  }
-  .encabezado__izquierda {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .encabezado__navegacion {
-    flex-wrap: wrap;
   }
 }
 
@@ -3203,14 +3299,15 @@ h2 {
   vertical-align: middle;
 }
 .amigos {
-  max-width: 48rem;
+  max-width: var(--ancho-contenido);
+  box-sizing: border-box;
   margin: 0 auto;
   padding: 2rem 1.5rem 3rem;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
 }
-/* CU30: "Buscar usuarios" junto al título de Amigos */
+/* CU30: "Agregar amigos" junto al título */
 .amigos__encabezado {
   display: flex;
   align-items: center;
@@ -3238,18 +3335,8 @@ h2 {
 }
 .busqueda-usuarios__formulario {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.busqueda-usuarios__campo {
-  flex: 1 1 260px;
-  margin: 0;
-}
-/* El botón queda alineado con el campo (debajo de la etiqueta) */
-.busqueda-usuarios__formulario .boton {
-  margin-top: 26px;
-  min-height: 44px;
+  flex-direction: column;
+  gap: 6px;
 }
 .busqueda-usuarios__filtro {
   border: none;
@@ -3295,10 +3382,57 @@ h2 {
   font-weight: 700;
 }
 
-.amigos__contenido {
+/* Amigos y solicitudes en dos bloques del mismo alto; si no entran al costado, las solicitudes van arriba */
+.amigos__bloques {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap-reverse;
+  align-items: stretch;
+  gap: 24px;
+}
+.amigos__bloque {
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 4px;
+}
+.amigos__bloque--amigos {
+  flex: 999 1 600px;
+}
+.amigos__bloque--solicitudes {
+  flex: 1 1 390px;
+}
+.amigos__pie {
+  margin-top: auto;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.amigos__datos {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.amigos__detalle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--color-texto-suave);
+}
+.amigos__opcion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.amigos__opcion:hover {
+  background: var(--color-fondo);
 }
 .amigos__lista {
   margin: 0;
@@ -3307,23 +3441,26 @@ h2 {
   display: flex;
   flex-direction: column;
 }
+.amigos__lista--columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  column-gap: 32px;
+}
 .amigos__renglon {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   padding: 10px 0;
   border-bottom: 1px solid var(--color-borde);
-}
-.amigos__renglon:last-child {
-  border-bottom: none;
 }
 /* Toda la zona del avatar y el nombre lleva al perfil: área táctil amplia */
 .amigos__usuario {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 44px;
+  flex: 1;
+  min-height: 48px;
   min-width: 0;
   color: var(--color-texto);
   text-decoration: none;
@@ -3337,7 +3474,7 @@ h2 {
   border-radius: 8px;
 }
 .amigos__nombre {
-  font-weight: 600;
+  font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3368,8 +3505,7 @@ h2 {
   flex: 1;
   height: 20px;
 }
-/* .boton no trae margen lateral: en estos renglones el botón principal ("Aceptar") lo necesita */
-.amigos__acciones .boton,
+/* .boton no trae margen lateral: en el perfil el botón principal ("Aceptar") lo necesita */
 .perfil__amistad .boton {
   padding: 0 20px;
 }
@@ -3391,8 +3527,179 @@ h2 {
   background: var(--color-exito-suave);
   color: var(--color-exito);
 }
-@media (max-width: 640px) {
-  .amigos__renglon {
-    flex-wrap: wrap;
-  }
+
+/* --- Controles compartidos por Mensajes y Amigos --- */
+/* Botón redondo de un ícono: el nombre de la acción va en aria-label y title */
+.boton-redondo {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-texto-suave);
+  cursor: pointer;
+}
+.boton-redondo:hover:not(:disabled) {
+  background: var(--color-superficie-sutil);
+}
+.boton-redondo--suave {
+  background: var(--color-primario-claro);
+  color: var(--color-primario-oscuro);
+}
+.boton-redondo--suave:hover:not(:disabled) {
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+}
+.boton-redondo--con-borde {
+  border-color: var(--color-borde);
+}
+/* Acción positiva de un renglón: el naranja queda para la acción principal de la pantalla */
+.boton-primario,
+.boton-suave {
+  min-height: 44px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 22px;
+  font-family: var(--fuente-texto);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+.boton-primario {
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+}
+.boton-primario:hover:not(:disabled) {
+  background: var(--color-primario-oscuro);
+}
+/* "Ver más": de poco peso, a todo el ancho de su bloque */
+.boton-suave {
+  width: 100%;
+  background: var(--color-primario-claro);
+  color: var(--color-primario-oscuro);
+}
+.boton-redondo:disabled,
+.boton-primario:disabled,
+.boton-suave:disabled {
+  opacity: var(--opacidad-deshabilitado);
+  cursor: not-allowed;
+}
+.boton-redondo:focus-visible,
+.boton-primario:focus-visible,
+.boton-suave:focus-visible,
+.selector-doble__opcion:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+.barra-busqueda {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-borde);
+  border-radius: 24px;
+  background: var(--color-superficie);
+  color: var(--color-texto-suave);
+}
+.barra-busqueda:focus-within {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 1px;
+}
+.barra-busqueda:has([aria-invalid='true']) {
+  border-color: var(--color-error);
+}
+.barra-busqueda svg {
+  flex-shrink: 0;
+}
+.barra-busqueda input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-texto);
+  font-family: var(--fuente-texto);
+  font-size: 16px;
+}
+.barra-busqueda input::placeholder {
+  color: var(--color-texto-suave);
+  opacity: 1;
+}
+/* Dos opciones en una píldora (Recibidas / Enviadas) */
+.selector-doble {
+  display: flex;
+  padding: 2px;
+  border-radius: 24px;
+  background: var(--color-superficie-sutil);
+}
+.selector-doble__opcion {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--color-texto-suave);
+  font-family: var(--fuente-texto);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+.selector-doble__opcion[aria-selected='true'] {
+  background: var(--color-superficie);
+  color: var(--color-primario-oscuro);
+}
+.ventana {
+  width: 420px;
+  max-width: calc(100% - 32px);
+  max-height: min(520px, calc(100dvh - 32px));
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--color-superficie);
+}
+.ventana--ancha {
+  width: 940px;
+  max-height: calc(100dvh - 48px);
+}
+.ventana__contenido {
+  max-height: inherit;
+  padding: 16px 20px 20px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ventana__encabezado {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.ventana__encabezado h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.ventana__encabezado .selector-doble {
+  flex: 0 1 300px;
+}
+.ventana__cerrar {
+  margin-left: auto;
+}
+.ventana__cuerpo {
+  min-height: 0;
+  overflow-y: auto;
+}
+/* Alto fijo: al cambiar de pestaña o responder una solicitud, la ventana no salta */
+.ventana__cuerpo--alto-fijo {
+  flex: 1 1 455px;
 }
