@@ -513,7 +513,7 @@ function Acciones({ actividad, silencio, alUnirse }: PropsAcciones) {
               type="button"
               className="boton-secundario boton-con-icono"
               disabled
-              title={pendiente(accion)}
+              title={TEXTO_PROXIMAMENTE}
             >
               <IconoCompartir />
               {accion.etiqueta}
@@ -545,7 +545,7 @@ function MenuDeOpciones({ acciones }: { acciones: OpcionPendiente[] }) {
             role="menuitem"
             className={accion.esPeligrosa ? 'menu-opciones__item menu-opciones__item--peligro' : 'menu-opciones__item'}
             disabled
-            title={pendiente(accion)}
+            title={TEXTO_PROXIMAMENTE}
           >
             {accion.etiqueta}
           </button>
@@ -555,9 +555,8 @@ function MenuDeOpciones({ acciones }: { acciones: OpcionPendiente[] }) {
   );
 }
 
-function pendiente(accion: OpcionPendiente): string {
-  return `Disponible con el ${accion.casoDeUso}`;
-}
+/** Opciones de casos de uso pendientes: al usuario no se le muestra el código interno. */
+const TEXTO_PROXIMAMENTE = 'Disponible próximamente';
 
 interface PropsPestanas {
   actividad: DetalleActividad;
@@ -647,7 +646,7 @@ function ContenidoDePestana({ definicion, actividad, participantes, valoraciones
   if (definicion.pestana === 'gastos') return <GastosDeActividad key={actividad.id} actividadId={actividad.id} />;
   // Pendiente: CU16 (chat grupal) y CU34 (gastos y balances)
   if (definicion.casoDeUsoPendiente !== null) {
-    return <p className="texto-suave">Disponible con el {definicion.casoDeUsoPendiente}.</p>;
+    return <p className="texto-suave">{TEXTO_PROXIMAMENTE}.</p>;
   }
   // CU09 A1: con la opción de remover si es el organizador (CU31) y las valoraciones (CU21)
   return (

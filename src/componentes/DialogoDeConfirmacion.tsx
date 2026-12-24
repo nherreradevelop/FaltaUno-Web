@@ -3,6 +3,8 @@ import { useEffect, useRef } from 'react';
 interface PropsDialogo {
   abierto: boolean;
   titulo: string;
+  /** Qué cambia o se pierde, debajo del título. */
+  detalle?: string;
   textoConfirmar: string;
   textoCancelar?: string;
   alConfirmar: () => void;
@@ -16,6 +18,7 @@ interface PropsDialogo {
 export function DialogoDeConfirmacion({
   abierto,
   titulo,
+  detalle,
   textoConfirmar,
   textoCancelar = 'Cancelar',
   alConfirmar,
@@ -41,6 +44,7 @@ export function DialogoDeConfirmacion({
       <p id="dialogo-titulo" className="dialogo__titulo">
         {titulo}
       </p>
+      {detalle && <p className="dialogo__detalle">{detalle}</p>}
       <div className="dialogo__acciones">
         <button type="button" className="boton-secundario" onClick={alCancelar}>
           {textoCancelar}

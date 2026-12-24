@@ -1,10 +1,10 @@
 import { Link } from 'react-router';
 import type { ActividadEncontrada } from '../api/tipos';
-import { formatearFechaHoraCorta, formatearValoracionCorta } from '../comun/formato';
+import { formatearValoracionCorta } from '../comun/formato';
 import { ETIQUETA_NIVEL } from '../paginas/mensajesExplorar';
 import { Avatar } from './Avatar';
-import { EtiquetaFaltan, LugaresDeActividad } from './CuposDeActividad';
-import { IconoDeporte } from './IconoDeporte';
+import { LugaresDeActividad } from './CuposDeActividad';
+import { CabeceraDeTarjeta, FechaYLugar } from './DatosDeActividad';
 
 /**
  * CU08: una actividad de la búsqueda (mockup 3, con mis recomendaciones).
@@ -15,13 +15,7 @@ export function TarjetaActividad({ actividad }: { actividad: ActividadEncontrada
 
   return (
     <article className="tarjeta tarjeta-actividad">
-      <div className="tarjeta-actividad__cabecera">
-        <span className="tarjeta-actividad__deporte">
-          <IconoDeporte clave={actividad.deporte.icono} />
-          {actividad.deporte.nombre}
-        </span>
-        <EtiquetaFaltan cuposLibres={actividad.cuposLibres} />
-      </div>
+      <CabeceraDeTarjeta deporte={actividad.deporte} cuposLibres={actividad.cuposLibres} />
 
       <h3 className="tarjeta-actividad__nombre">
         <Link to={rutaDetalle} className="tarjeta-actividad__enlace">
@@ -29,12 +23,7 @@ export function TarjetaActividad({ actividad }: { actividad: ActividadEncontrada
         </Link>
       </h3>
 
-      <p className="tarjeta-actividad__lugar texto-suave">
-        {formatearFechaHoraCorta(actividad.fechaHoraInicio)}
-        <span aria-hidden="true"> · </span>
-        <IconoUbicacion />
-        <span>{actividad.departamento}</span>
-      </p>
+      <FechaYLugar fechaHoraInicio={actividad.fechaHoraInicio} departamento={actividad.departamento} />
 
       <ul className="tarjeta-actividad__etiquetas" aria-label="Nivel y traslado">
         <li className="etiqueta etiqueta--neutra">{ETIQUETA_NIVEL[actividad.nivel]}</li>
@@ -70,14 +59,5 @@ export function TarjetaActividad({ actividad }: { actividad: ActividadEncontrada
         </Link>
       </div>
     </article>
-  );
-}
-
-function IconoUbicacion() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
-      <circle cx="12" cy="10" r="2.5" />
-    </svg>
   );
 }

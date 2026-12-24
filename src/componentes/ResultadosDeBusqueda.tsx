@@ -60,7 +60,7 @@ export function ResultadosDeBusqueda({ id, titulo, resultado, sugerirCrear = fal
         )}
 
         {hayMas && !cargando && !mensajeError && (
-          <button type="button" className="boton-secundario" onClick={verMas}>
+          <button type="button" className="boton-secundario resultados__ver-mas" onClick={verMas}>
             Ver más
           </button>
         )}

@@ -3,7 +3,8 @@ import type { ActividadPropia } from '../api/tipos';
 import { esHoyEnUruguay, formatearFechaHoraCorta } from '../comun/formato';
 import { MENSAJE_SIN_INICIADAS, MENSAJE_SIN_PROXIMAS } from '../comun/misActividades';
 import { useMisActividades } from '../comun/useMisActividades';
-import { EtiquetaFaltan, LugaresDeActividad } from '../componentes/CuposDeActividad';
+import { LugaresDeActividad } from '../componentes/CuposDeActividad';
+import { CabeceraDeTarjeta, FechaYLugar } from '../componentes/DatosDeActividad';
 import { EsqueletoDeActividades } from '../componentes/EsqueletoDeActividades';
 
 type ListaDeMisActividades = ReturnType<typeof useMisActividades>;
@@ -60,7 +61,7 @@ interface PropsSeccion {
 function SeccionDeMisActividades({ idTitulo, titulo, mensajeVacio, lista }: PropsSeccion) {
   const estaVacia = !lista.cargando && !lista.error && lista.actividades.length === 0;
   return (
-    <section aria-labelledby={idTitulo} aria-busy={lista.cargando}>
+    <section className="resultados mis-actividades__seccion" aria-labelledby={idTitulo} aria-busy={lista.cargando}>
       <h2 id={idTitulo}>{titulo}</h2>
       {estaVacia && (
         <div className="tarjeta mis-actividades__vacio">
@@ -70,11 +71,13 @@ function SeccionDeMisActividades({ idTitulo, titulo, mensajeVacio, lista }: Prop
           </Link>
         </div>
       )}
-      <ul className="mis-actividades__lista">
-        {lista.actividades.map((actividad) => (
-          <TarjetaDeMiActividad key={actividad.id} actividad={actividad} />
-        ))}
-      </ul>
+      {lista.actividades.length > 0 && (
+        <ul className="resultados__lista">
+          {lista.actividades.map((actividad) => (
+            <TarjetaDeMiActividad key={actividad.id} actividad={actividad} />
+          ))}
+        </ul>
+      )}
       {lista.cargando && <EsqueletoDeActividades />}
       {lista.error && (
         <div className="aviso-error mis-actividades__error" role="alert">
@@ -85,7 +88,7 @@ function SeccionDeMisActividades({ idTitulo, titulo, mensajeVacio, lista }: Prop
         </div>
       )}
       {lista.hayMas && !lista.cargando && !lista.error && (
-        <button type="button" className="boton-secundario" onClick={lista.verMas}>
+        <button type="button" className="boton-secundario resultados__ver-mas" onClick={lista.verMas}>
           Ver más
         </button>
       )}
@@ -95,38 +98,46 @@ function SeccionDeMisActividades({ idTitulo, titulo, mensajeVacio, lista }: Prop
 
 function TarjetaDeMiActividad({ actividad }: { actividad: ActividadPropia }) {
   const esIniciada = actividad.estado === 'iniciada';
+  const rutaDetalle = `/actividades/${actividad.id}`;
   return (
-    <li className="tarjeta mis-actividades__tarjeta">
-      <div className="mis-actividades__etiquetas">
+    <li className="tarjeta tarjeta-actividad">
+      {/* Glosario: solo una actividad Programada admite incorporaciones; ya iniciada no "falta" nadie */}
+      <CabeceraDeTarjeta deporte={actividad.deporte} cuposLibres={esIniciada ? null : actividad.cuposLibres} />
+      <h3 className="tarjeta-actividad__nombre">
+        <Link to={rutaDetalle} className="tarjeta-actividad__enlace">
+          {actividad.nombre}
+        </Link>
+      </h3>
+      <FechaYLugar fechaHoraInicio={actividad.fechaHoraInicio} departamento={actividad.departamento} />
+      <div className="tarjeta-actividad__etiquetas">
         {esIniciada ? (
           <span className="etiqueta etiqueta--iniciada">Iniciada</span>
         ) : (
-          <span className="etiqueta">Programada</span>
+          <span className="etiqueta etiqueta--programada">Programada</span>
         )}
         {esHoyEnUruguay(actividad.fechaHoraInicio) && <span className="etiqueta etiqueta--hoy">es hoy!</span>}
-        {actividad.esOrganizador && <span className="etiqueta">Organizada por vos</span>}
-        <EtiquetaFaltan cuposLibres={actividad.cuposLibres} />
+        {actividad.esOrganizador && <span className="etiqueta etiqueta--organizador">Organizada por vos</span>}
       </div>
-      <h3>{actividad.nombre}</h3>
-      <p className="texto-suave">
-        {actividad.deporte.nombre} · {actividad.departamento}
-      </p>
-      <p>Inicio: {formatearFechaHoraCorta(actividad.fechaHoraInicio)}</p>
       {actividad.fechaLimiteGastos && (
-        <p>Fecha límite para gastos y pagos: {formatearFechaHoraCorta(actividad.fechaLimiteGastos)}</p>
+        <p className="tarjeta-actividad__limite">
+          <span className="texto-suave">Fecha límite para gastos y pagos</span>
+          <strong>{formatearFechaHoraCorta(actividad.fechaLimiteGastos)}</strong>
+        </p>
       )}
       <LugaresDeActividad
         cupoMaximo={actividad.cupoMaximo}
         cuposOcupados={actividad.cuposOcupados}
         cuposLibres={actividad.cuposLibres}
       />
-      <Link
-        to={`/actividades/${actividad.id}`}
-        className="boton-secundario enlace-boton"
-        aria-label={`Ver detalle de ${actividad.nombre}`}
-      >
-        Ver detalle
-      </Link>
+      <div className="tarjeta-actividad__pie">
+        <Link
+          to={rutaDetalle}
+          className="boton-secundario enlace-boton tarjeta-actividad__detalle"
+          aria-label={`Ver detalle de ${actividad.nombre}`}
+        >
+          Ver detalle
+        </Link>
+      </div>
     </li>
   );
 }

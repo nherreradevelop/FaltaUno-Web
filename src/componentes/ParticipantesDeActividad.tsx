@@ -8,6 +8,7 @@ import type { MiValoracion } from '../api/valoraciones';
 import { MENSAJES_VALORACION } from '../comun/valoraciones';
 import type { ResultadoDeRemocionCerrada } from '../comun/remocionDeParticipante';
 import { Avatar } from './Avatar';
+import { BotonDeMensaje } from './BotonDeMensaje';
 import { DialogoDeRemocion } from './DialogoDeRemocion';
 import { IconoRemover } from './Iconos';
 import { EstrellasDeValoracion } from './EstrellasDeValoracion';
@@ -246,11 +247,7 @@ function FilaDeParticipante({ participante, puedeRemover, valoraciones, usuarioA
           alPresionar={() => alValorar({ id: usuario.id, nombre: usuario.nombre })}
         />
       )}
-      {usuario && !esElUsuarioActual && (
-        <Link to={`/mensajes/usuario/${usuario.id}`} className="boton-secundario">
-          Enviar mensaje
-        </Link>
-      )}
+      {usuario && !esElUsuarioActual && <BotonDeMensaje usuarioId={usuario.id} nombre={usuario.nombre} />}
       {/* CU09 A1 paso 3 y CU31 paso 2. E3: nunca sobre el organizador. Una cuenta cerrada no se puede remover (decisión del equipo) */}
       {puedeRemover && !participante.esOrganizador && usuario !== null && (
         <button

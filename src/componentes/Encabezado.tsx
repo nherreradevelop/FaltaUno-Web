@@ -29,8 +29,8 @@ export function Encabezado() {
           <LogoFaltaUno />
         </Link>
         <nav className="encabezado__navegacion" aria-label="Principal">
-          <NavLink to="/" end className="encabezado__enlace">
-            Explorar actividades
+          <NavLink to="/" end className="encabezado__enlace" aria-label="Explorar actividades">
+            Explorar<span className="encabezado__solo-ancho"> actividades</span>
           </NavLink>
           <NavLink to="/mis-actividades" className="encabezado__enlace">
             Mis actividades
@@ -56,8 +56,8 @@ export function Encabezado() {
       </div>
       <div className="encabezado__derecha">
         {/* CU10 – Crear actividad */}
-        <Link to="/actividades/crear" className="boton enlace-boton encabezado__crear">
-          + Crear actividad
+        <Link to="/actividades/crear" className="boton enlace-boton encabezado__crear" aria-label="Crear actividad">
+          + Crear<span className="encabezado__solo-ancho"> actividad</span>
         </Link>
         {/* CU40 – Notificaciones */}
         <CampanaNotificaciones />

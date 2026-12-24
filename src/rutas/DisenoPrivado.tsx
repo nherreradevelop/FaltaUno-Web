@@ -1,6 +1,7 @@
 import { Outlet, useMatch } from 'react-router';
 import { Encabezado } from '../componentes/Encabezado';
 import { ProveedorAmigos } from '../amigos/ProveedorAmigos';
+import { AvisoDeMensaje } from '../mensajeria/AvisoDeMensaje';
 import { ProveedorNotificaciones } from '../notificaciones/ProveedorNotificaciones';
 
 /**
@@ -9,16 +10,16 @@ import { ProveedorNotificaciones } from '../notificaciones/ProveedorNotificacion
  * El indicador de solicitudes de amistad (CU06 RN9) vive igual, dentro de las notificaciones, que tienen el socket.
  */
 export function DisenoPrivado() {
-  const conversacion = useMatch('/mensajes/:id');
-  const conversacionNueva = useMatch('/mensajes/usuario/:usuarioId');
-  const esChat = Boolean(conversacion || conversacionNueva);
+  // Mensajes ocupa el alto de la ventana: se desplazan la lista y la conversación, no la página
+  const esMensajes = useMatch('/mensajes/*') !== null;
   return (
     <ProveedorNotificaciones>
       <ProveedorAmigos>
-        <div className={esChat ? 'diseno-privado--chat' : undefined}>
+        <div className={esMensajes ? 'diseno-privado--chat' : undefined}>
           <Encabezado />
           <Outlet />
         </div>
+        <AvisoDeMensaje />
       </ProveedorAmigos>
     </ProveedorNotificaciones>
   );

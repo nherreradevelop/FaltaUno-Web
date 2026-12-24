@@ -16,14 +16,13 @@ registerHooks({
 });
 const {
   agregarPagina,
+  filtrarPorNombre,
+  solicitudesDesdeLaUrl,
   clasificarErrorDeAmistad,
-  etiquetaConPendientes,
   MENSAJES_AMIGOS,
   opcionDeAmistad,
   pestanaDesdeLaUrl,
   PESTANAS_DE_SOLICITUDES,
-  SECCIONES_DE_AMIGOS,
-  seccionDePestana,
   quitarDeLaLista,
   RUTA_SOLICITUDES_RECIBIDAS,
 } = await import('../src/paginas/mensajesAmigos.ts');
@@ -90,26 +89,21 @@ describe('CU06 – Gestionar lista de amigos (web)', () => {
     assert.equal(pestanaDesdeLaUrl('otra'), 'amigos');
   });
 
-  it('la pantalla tiene dos secciones, Amigos y Solicitudes; Solicitudes se divide en Recibidas y Enviadas', () => {
-    assert.deepEqual(
-      SECCIONES_DE_AMIGOS.map(({ etiqueta }) => etiqueta),
-      ['Amigos', 'Solicitudes'],
-    );
+  it('el bloque de solicitudes abre Recibidas, salvo que la URL pida Enviadas', () => {
     assert.deepEqual(
       PESTANAS_DE_SOLICITUDES.map(({ etiqueta }) => etiqueta),
       ['Recibidas', 'Enviadas'],
     );
-    assert.equal(seccionDePestana('amigos'), 'amigos');
-    assert.equal(seccionDePestana('recibidas'), 'solicitudes');
-    assert.equal(seccionDePestana('enviadas'), 'solicitudes');
+    assert.equal(solicitudesDesdeLaUrl(null), 'recibidas');
+    assert.equal(solicitudesDesdeLaUrl('recibidas'), 'recibidas');
+    assert.equal(solicitudesDesdeLaUrl('enviadas'), 'enviadas');
   });
 
-  it('RN9: Solicitudes y Recibidas muestran cuántas hay pendientes; Amigos y Enviadas no', () => {
-    assert.equal(etiquetaConPendientes('solicitudes', 'Solicitudes', 3), 'Solicitudes (3)');
-    assert.equal(etiquetaConPendientes('recibidas', 'Recibidas', 3), 'Recibidas (3)');
-    assert.equal(etiquetaConPendientes('recibidas', 'Recibidas', 0), 'Recibidas');
-    assert.equal(etiquetaConPendientes('amigos', 'Amigos', 3), 'Amigos');
-    assert.equal(etiquetaConPendientes('enviadas', 'Enviadas', 3), 'Enviadas');
+  it('A3: "Buscar en tus amigos" no distingue mayúsculas ni tildes; sin texto están todos', () => {
+    const lista = [{ usuario: { nombre: 'Sofía Rodríguez' } }, { usuario: { nombre: 'Bruno Cabrera' } }];
+    assert.deepEqual(filtrarPorNombre(lista, ' SOFIA '), [lista[0]]);
+    assert.deepEqual(filtrarPorNombre(lista, 'xx'), []);
+    assert.deepEqual(filtrarPorNombre(lista, ''), lista);
   });
 
   it('CU40 V3: la notificación de solicitud recibida lleva a la pestaña Recibidas', () => {
