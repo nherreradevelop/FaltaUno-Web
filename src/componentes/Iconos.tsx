@@ -69,6 +69,7 @@ export function IconoVolver() {
   );
 }
 
+/** Avión de papel compartido por los chats privado y grupal. */
 export function IconoEnviar() {
   return (
     <svg {...PROPS_SVG} width={22} height={22}>
