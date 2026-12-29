@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { ChatDeActividad } from '../componentes/ChatDeActividad';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { obtenerDetalleDeActividad } from '../api/actividades';
 import type { DetalleActividad, NivelActividad } from '../api/tipos';
@@ -282,8 +283,7 @@ function DetalleDeLaActividad({ actividad, silencio, alTerminarIncorporacion, al
         <div hidden={pestanaActiva !== 'detalle'}>
           <SeccionDetalle actividad={actividad} alTerminarRemocion={alTerminarRemocion} alPedirSalir={abrirSalida} />
         </div>
-        {/* Pendiente: CU16 (chat grupal) */}
-        {pestanaActiva === 'chat' && <p className="tarjeta texto-suave">{TEXTO_PROXIMAMENTE}.</p>}
+        {pestanaActiva === 'chat' && <ChatDeActividad key={actividad.id} actividadId={actividad.id} />}
         {pestanaActiva === 'gastos' && <PanelDeGastos actividadId={actividad.id} modelo={finanzas} />}
       </div>
 

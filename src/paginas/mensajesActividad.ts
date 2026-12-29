@@ -110,7 +110,7 @@ export interface DefinicionDePestana {
 
 export const PESTANAS: DefinicionDePestana[] = [
   { pestana: 'detalle', etiqueta: 'Detalle', opcion: null, casoDeUsoPendiente: null },
-  { pestana: 'chat', etiqueta: 'Chat', opcion: 'verChat', casoDeUsoPendiente: 'CU16' }, // Pendiente: CU16
+  { pestana: 'chat', etiqueta: 'Chat', opcion: 'verChat', casoDeUsoPendiente: null }, // CU16
   { pestana: 'gastos', etiqueta: 'Gastos', opcion: 'verGastos', casoDeUsoPendiente: null }, // CU34
 ];
 
