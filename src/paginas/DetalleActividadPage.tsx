@@ -1,3 +1,4 @@
+import { ChatDeActividad } from '../componentes/ChatDeActividad';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { obtenerDetalleDeActividad } from '../api/actividades';
@@ -644,7 +645,8 @@ interface PropsContenido {
 
 function ContenidoDePestana({ definicion, actividad, participantes, valoraciones, alTerminarRemocion }: PropsContenido) {
   if (definicion.pestana === 'gastos') return <GastosDeActividad key={actividad.id} actividadId={actividad.id} />;
-  // Pendiente: CU16 (chat grupal) y CU34 (gastos y balances)
+  if (definicion.pestana === 'chat') return <ChatDeActividad key={actividad.id} actividadId={actividad.id} />;
+  // Pendiente: resto de CU34
   if (definicion.casoDeUsoPendiente !== null) {
     return <p className="texto-suave">{TEXTO_PROXIMAMENTE}.</p>;
   }
