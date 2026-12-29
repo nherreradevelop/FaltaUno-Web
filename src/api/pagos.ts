@@ -1,5 +1,6 @@
 import { pedir } from './cliente';
-import type { OpcionesGasto, Balance } from './gastos';
+import type { Comprobante } from './gastos';
+
 export interface Pago {
   id: string;
   actividadId: string;
@@ -10,22 +11,17 @@ export interface Pago {
   version: number;
   fechaRegistro: string;
   eliminado: boolean;
+  /** Solo en el detalle: el máximo sin contar este pago. */
   maximoCentesimos?: number;
+  /** CU26 RN8: una de las dos personas ya salió; no se puede cambiar ni eliminar. */
+  cerrado: boolean;
+  comprobante: Comprobante | null;
 }
 export interface DatosPago {
   montoCentesimos: number;
   pagadorId?: string;
   receptorId?: string;
-}
-export interface OpcionesPago extends OpcionesGasto {
-  deudas: Balance[];
-  historialVencido: boolean;
-  historialHasta: string | null;
-}
-export interface PaginaPagos {
-  pagos: Pago[];
-  siguienteCursor: string | null;
-  opciones: OpcionesPago;
+  comprobanteId: string | null;
 }
 export interface ResultadoPago {
   pago: Pago;
@@ -39,8 +35,6 @@ export interface IntentoPago {
 }
 export type EstadoOperacionPago = { estado: 'confirmada'; resultado: ResultadoPago } | { estado: 'noRegistrada' };
 const base = (id: string) => `/api/actividades/${encodeURIComponent(id)}`;
-export const listarPagos = (id: string, cursor?: string): Promise<PaginaPagos> =>
-  pedir(`${base(id)}/pagos${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`);
 export const obtenerPago = (id: string, pagoId: string): Promise<Pago> =>
   pedir(`${base(id)}/pagos/${encodeURIComponent(pagoId)}`);
 export const consultarOperacionPago = (id: string, clave: string): Promise<EstadoOperacionPago> =>
@@ -50,8 +44,10 @@ export function enviarPago(id: string, intento: IntentoPago): Promise<ResultadoP
   const ruta = `${base(id)}/pagos${intento.pago ? `/${intento.pago.id}` : ''}`;
   let cuerpo: Record<string, unknown>;
   if (intento.accion === 'eliminar') cuerpo = { version: intento.pago!.version };
-  else if (intento.pago) cuerpo = { montoCentesimos: intento.datos!.montoCentesimos, version: intento.pago.version };
-  else cuerpo = { ...intento.datos };
+  else if (intento.pago) {
+    const { montoCentesimos, comprobanteId } = intento.datos!;
+    cuerpo = { montoCentesimos, comprobanteId, version: intento.pago.version };
+  } else cuerpo = { ...intento.datos };
   return pedir(ruta, {
     metodo: { registrar: 'POST', editar: 'PUT', eliminar: 'DELETE' }[intento.accion],
     cuerpo,

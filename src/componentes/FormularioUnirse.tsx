@@ -9,11 +9,14 @@ import {
   formularioUnirseInicial,
   lugaresParaInvitados,
   MENSAJE_UNIDO,
+  textoDeParteEstimada,
   textoLugaresParaInvitados,
   validarFormularioUnirse,
   type CamposConError,
   type FormularioUnirse as DatosDelFormulario,
 } from '../comun/formularioUnirse';
+import { useParteEstimada } from '../hooks/useParteEstimada';
+import { formatearMonto } from '../comun/formato';
 import { Boton } from './Boton';
 import { Campo } from './Campo';
 import { SelectorUbicacion } from './SelectorUbicacion';
@@ -41,6 +44,8 @@ export function FormularioUnirse({ actividad, abierto, alCancelar, alTerminar }:
   const [enviando, setEnviando] = useState(false);
   const [mapasDisponibles, setMapasDisponibles] = useState(true);
   const cuposLibres = actividad.cupoMaximo - actividad.cuposOcupados;
+
+  const parteEstimada = useParteEstimada(actividad.id, formulario.invitados.length, abierto);
 
   useEffect(() => {
     const dialogo = referencia.current;
@@ -183,6 +188,12 @@ export function FormularioUnirse({ actividad, abierto, alCancelar, alTerminar }:
           </button>
           {campos.invitados && <p className="campo__error">{campos.invitados}</p>}
         </fieldset>
+
+        {parteEstimada !== null && parteEstimada > 0 && (
+          <p className="aviso-info" role="status">
+            {textoDeParteEstimada(formatearMonto(parteEstimada), formulario.invitados.length)}
+          </p>
+        )}
 
         {falla && (
           <p className="aviso-error" role="alert">

@@ -15,6 +15,8 @@ export interface FormularioActividad {
   requiereVehiculo: boolean;
   invitados: string[];
   costo: string;
+  /** CU23 RN11: pide un comprobante en cada gasto y pago. */
+  comprobanteObligatorio: boolean;
 }
 export function formularioInicial(): FormularioActividad {
   return {
@@ -32,6 +34,7 @@ export function formularioInicial(): FormularioActividad {
     requiereVehiculo: false,
     invitados: [],
     costo: '',
+    comprobanteObligatorio: false,
   };
 }
 
@@ -171,6 +174,7 @@ export function datosDelFormulario(
     requiereVehiculo: formulario.requiereVehiculo,
     invitados: formulario.invitados.map((nombre) => nombre.trim()),
     costoEstimadoCentavos,
+    comprobanteObligatorio: formulario.comprobanteObligatorio,
   };
 }
 

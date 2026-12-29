@@ -984,24 +984,6 @@ h2 {
   flex-wrap: wrap;
   gap: 8px;
 }
-.actividad__fila-organizador {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.actividad__deporte {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: var(--color-primario-claro);
-  color: var(--color-primario-oscuro);
-  font-weight: 700;
-  font-size: 16px;
-}
 .icono-deporte {
   flex: none;
 }
@@ -1014,71 +996,97 @@ h2 {
   text-decoration: none;
   align-self: flex-start;
 }
-/* Dos columnas: lo que se lee para decidir y, al lado, las acciones y las pestañas. En pantallas angostas se apilan. */
-.actividad__columnas {
+/* Encabezado: qué es la actividad a la izquierda y lo que se puede hacer a la derecha */
+.actividad__encabezado {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+.actividad__encabezado > .actividad__cabecera {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+/* Mismo ancho que la columna lateral de .actividad__columnas, para quedar alineadas con la tarjeta de abajo */
+.actividad__encabezado > .actividad__acciones {
+  flex: 0 0 max(300px, calc((100% - 1.5rem) / 3));
+}
+/* Pestaña Detalle, en dos columnas. En pantallas angostas se apilan. */
+.actividad__columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  align-items: start;
   gap: 1.5rem;
 }
-.actividad__principal {
-  flex: 999 1 560px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
+.actividad__principal,
 .actividad__lateral {
-  flex: 1 1 320px;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
 }
-/* Los datos clave en una sola fila, también en el celular: se reparten el ancho y el texto pasa de línea si no entra */
-.actividad__resumen {
+@media (max-width: 900px) {
+  .actividad__columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .actividad__encabezado > .actividad__acciones {
+    flex-basis: 100%;
+  }
+}
+.actividad__renglon {
   display: flex;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 12px;
 }
-.actividad__resumen > * {
-  flex: 1 1 0;
-  min-width: 0;
+.actividad__renglon svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-primario);
 }
-.actividad__dato {
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.actividad__dato p {
+.actividad__renglon p {
   margin: 0;
 }
-/* "Cuándo": en una sola línea si entra; si la tarjeta es angosta, día y hora en dos líneas */
-.actividad__dato {
-  container-type: inline-size;
-}
-.actividad__cuando::first-letter {
+.actividad__renglon p:first-letter {
   text-transform: uppercase;
 }
-.actividad__dato-linea {
-  white-space: nowrap;
+.actividad__van {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
-@container (max-width: 15rem) {
-  .actividad__cuando-separador {
-    display: none;
-  }
-  .actividad__dato-linea {
-    display: block;
-    white-space: normal;
-  }
+.actividad__van h2 {
+  margin: 0;
 }
-.actividad__dato-extra {
-  font-weight: 400;
-  font-size: 14px;
+.actividad__salir {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 22px;
+  background: none;
+  color: var(--color-error);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.actividad__salir:hover {
+  background: var(--color-error-fondo);
+}
+.actividad__salir:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+/* Saldo al lado de "Gastos" */
+.pestanas__dato {
+  margin-left: 8px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: var(--color-primario-claro);
+  color: var(--color-primario-oscuro);
+  font-size: 13px;
 }
 /* Lugares de la actividad: un punto lleno por lugar ocupado y uno punteado por lugar libre */
-.actividad__lugares {
-  gap: 10px;
-}
 .actividad__lugares-cabecera {
   display: flex;
   flex-wrap: wrap;
@@ -1114,18 +1122,13 @@ h2 {
   background: var(--color-primario);
   color: var(--color-sobre-primario);
 }
-.actividad__dato-titulo {
-  font-size: 13px;
-  color: var(--color-texto-suave);
-}
-.actividad__dato-valor {
-  font-weight: 700;
-}
 .actividad__descripcion {
   margin: 0;
   line-height: 1.6;
 }
 .actividad__pronostico {
+  gap: 16px;
+  padding: 20px 24px;
   background: var(--color-pronostico);
   border-color: var(--color-pronostico);
 }
@@ -1146,7 +1149,7 @@ h2 {
 .actividad__pie-pronostico {
   font-size: 13px;
 }
-/* CU15: tarjeta del pronóstico (dato principal, semáforo, tendencia por hora y consejo). Sobre el celeste, solo texto noche. */
+/* CU15: tarjeta del pronóstico (semáforo, datos, tendencia por hora y consejo). Sobre el celeste, solo --color-texto. */
 .pronostico__cabecera {
   display: flex;
   flex-wrap: wrap;
@@ -1154,126 +1157,81 @@ h2 {
   justify-content: space-between;
   gap: 4px 12px;
 }
-.actividad__pronostico .pronostico__cabecera h2 {
-  margin: 0;
-  color: var(--color-pronostico-etiqueta);
-  font-family: var(--fuente-texto);
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 .pronostico__hora-actividad {
   font-size: 14px;
 }
-.pronostico__principal {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.pronostico__icono {
-  font-size: 56px;
-  line-height: 1;
-}
-.actividad__pronostico .pronostico__valor {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  font-family: var(--fuente-titulos);
-  font-size: 4rem;
-  font-weight: 800;
-  line-height: 1;
-}
-.pronostico__unidad {
-  font-size: 1.5rem;
-}
-.actividad__pronostico .pronostico__descripcion {
-  margin-top: 4px;
-  font-size: 17px;
-  font-weight: 600;
-}
-/* Los demás datos, cada uno en su recuadro blanco (ahí sí va texto-suave: 5,9:1 sobre blanco) */
+/* Una fila con todos los datos, cualquiera sea la cantidad */
 .pronostico__datos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 8px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+@media (max-width: 600px) {
+  .pronostico__datos:has(> :nth-child(4)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .pronostico__dato {
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--color-superficie);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .pronostico__dato-valor {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
-  font-family: var(--fuente-titulos);
-  font-size: 1.5rem;
+  font-size: 17px;
   font-weight: 700;
-  line-height: 1.1;
-  white-space: nowrap;
 }
-.pronostico__dato-unidad {
-  font-family: var(--fuente-texto);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-texto-suave);
+.pronostico__dato-valor svg {
+  flex-shrink: 0;
 }
 .pronostico__dato-etiqueta {
-  display: block;
-  margin-top: 2px;
   font-size: 13px;
-  color: var(--color-texto-suave);
+  line-height: 1.3;
 }
 .pronostico__semaforo {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--color-superficie-translucida);
+  gap: 12px;
 }
 .pronostico__luces {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
+  gap: 7px;
+  padding: 7px 10px;
   border-radius: 999px;
   background: var(--color-semaforo-fondo);
 }
-/* Apagadas: gris, sin su color. Encendida: más grande, en su color brillante y con halo del mismo color */
+/* Apagadas: gris, sin su color. Encendida: más grande y en su color brillante */
 .pronostico__luz {
-  width: 16px;
-  height: 16px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--color-semaforo-apagada);
 }
 .pronostico__luz--encendida {
-  --color-luz: var(--color-semaforo-verde);
-  width: 22px;
-  height: 22px;
-  margin: 0 2px;
-  background: var(--color-luz);
-  box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--color-luz) 35%, transparent),
-    0 0 14px 4px var(--color-luz);
+  width: 18px;
+  height: 18px;
 }
 .pronostico__luz--rojo.pronostico__luz--encendida {
-  --color-luz: var(--color-semaforo-rojo);
+  background: var(--color-semaforo-rojo);
 }
 .pronostico__luz--amarillo.pronostico__luz--encendida {
-  --color-luz: var(--color-semaforo-amarillo);
+  background: var(--color-semaforo-amarillo);
 }
 .pronostico__luz--verde.pronostico__luz--encendida {
-  --color-luz: var(--color-semaforo-verde);
+  background: var(--color-semaforo-verde);
 }
 .actividad__pronostico .pronostico__veredicto {
-  font-size: 17px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 700;
 }
 .actividad__pronostico .pronostico__titular {
   font-size: 14px;
@@ -1301,8 +1259,8 @@ h2 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 8px 4px;
+  gap: 3px;
+  padding: 10px 2px;
   border-radius: 12px;
 }
 .pronostico__hora--actividad {
@@ -1311,18 +1269,8 @@ h2 {
 .pronostico__hora b {
   font-size: 14px;
 }
-.pronostico__barra {
-  display: flex;
-  align-items: flex-end;
-  width: 8px;
-  height: 40px;
-  border-radius: 4px;
-  overflow: hidden;
-  background: var(--color-superficie-translucida);
-}
-.pronostico__barra span {
-  width: 100%;
-  background: var(--color-texto);
+.pronostico__nota {
+  font-size: 13px;
 }
 .actividad__pronostico .pronostico__apto {
   align-self: flex-start;
@@ -1342,13 +1290,6 @@ h2 {
   background: var(--color-advertencia-suave);
   color: var(--color-advertencia);
   font-weight: 600;
-}
-.actividad__pronostico .pronostico__consejo {
-  padding-top: 10px;
-  border-top: 1px solid var(--color-superficie);
-}
-.pronostico__consejo strong {
-  color: var(--color-texto);
 }
 .actividad__error {
   display: flex;
@@ -1548,33 +1489,19 @@ h2 {
 .actividad__acciones {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  container-type: inline-size;
-}
-/* Las acciones rápidas comparten la fila en partes iguales y "Más opciones" (⋯) queda fijo a la derecha */
-.actividad__acciones-secundarias {
-  display: flex;
   gap: 8px;
 }
-.actividad__acciones-secundarias .boton-con-icono {
-  flex: 1 1 0;
-  min-width: 0;
-  justify-content: center;
-  padding: 0 10px;
-  /* Siempre en una línea: dos líneas dentro de una píldora de 44px quedan apretadas */
-  white-space: nowrap;
+.actividad__acciones-secundarias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-/* Columna lateral angosta: ícono y relleno más chicos para que el ícono y el texto entren en una línea */
-@container (max-width: 340px) {
-  .actividad__acciones-secundarias .boton-con-icono {
-    gap: 4px;
-    padding: 0 6px;
-    font-size: 14px;
-  }
-  .actividad__acciones-secundarias .boton-con-icono svg {
-    width: 16px;
-    height: 16px;
-  }
+/* Se reparten la fila; con una sola, ocupa todo el ancho */
+.actividad__acciones-secundarias .boton-con-icono {
+  flex: 1 1 auto;
+  padding: 0 8px;
+  justify-content: center;
+  white-space: nowrap;
 }
 .boton-con-icono svg {
   flex-shrink: 0;
@@ -1663,21 +1590,16 @@ h2 {
 .actividad__accion-principal:disabled {
   cursor: not-allowed;
 }
-.actividad__pestanas {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
 .pestanas {
   display: flex;
   border-bottom: 1px solid var(--color-borde);
   overflow-x: auto;
 }
-/* Las pestañas se reparten el ancho: entran las tres aun en la columna angosta */
 .pestanas__pestana {
-  flex: 1 1 auto;
-  text-align: center;
-  padding: 10px 8px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 18px;
   border: none;
   border-bottom: 3px solid transparent;
   background: none;
@@ -1687,6 +1609,10 @@ h2 {
   font-size: 15px;
   cursor: pointer;
   white-space: nowrap;
+}
+.pestanas__pestana svg {
+  flex-shrink: 0;
+  margin-right: 8px;
 }
 .pestanas__pestana:hover {
   color: var(--color-texto);
@@ -1698,6 +1624,28 @@ h2 {
 .pestanas__pestana:focus-visible {
   outline: 2px solid var(--color-primario);
   outline-offset: -2px;
+}
+/* En angosto el ícono va arriba del nombre, para que entren las tres sin cortarse */
+@media (max-width: 600px) {
+  .pestanas {
+    justify-content: space-between;
+  }
+  .pestanas__pestana {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    padding: 8px 6px;
+  }
+  .pestanas__pestana svg {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin: 0 0 4px;
+  }
+  .pestanas__pestana .pestanas__dato {
+    margin-left: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+  }
 }
 
 /* CU21: junto a cada participante, con cuánto lo valoraste; abre el formulario. Área de 44px de alto */
@@ -1810,58 +1758,6 @@ h2 {
   color: var(--color-acento);
 }
 
-/*
- * Pantallas angostas: una sola columna. Las columnas se "deshacen" (display: contents) para ordenar los bloques:
- * las acciones quedan arriba, justo después del resumen, y las pestañas al final.
- */
-@media (max-width: 960px) {
-  .actividad__columnas {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1.25rem;
-  }
-  .actividad__principal,
-  .actividad__lateral {
-    display: contents;
-  }
-  .actividad__cabecera {
-    order: 1;
-  }
-  .actividad__resumen {
-    order: 2;
-  }
-  .actividad__acciones {
-    order: 3;
-  }
-  .actividad__bloque-descripcion {
-    order: 4;
-  }
-  .actividad__pronostico {
-    order: 5;
-  }
-  .mapa {
-    order: 6;
-  }
-  .actividad__pestanas {
-    order: 7;
-  }
-  .actividad__dato {
-    padding: 12px;
-  }
-}
-/* En el celular, "Participantes" no entraba en su recuadro: algo más de ancho para ese y letra un poco más chica */
-@media (max-width: 540px) {
-  .actividad__dato {
-    padding: 12px 10px;
-  }
-  .actividad__resumen > .actividad__lugares {
-    flex-grow: 1.25;
-  }
-  .actividad__dato-valor {
-    font-size: 14px;
-  }
-}
-
 /* CU09: volver, pronóstico vacío, aviso de próximamente, título de sección única y esqueleto de carga */
 .actividad__volver {
   align-self: flex-start;
@@ -1878,18 +1774,10 @@ h2 {
   color: var(--color-primario-oscuro);
 }
 .actividad__proximamente {
-  margin: 0;
+  margin: 4px 0 0;
   font-size: 13px;
   color: var(--color-texto-suave);
   text-align: center;
-}
-.actividad .actividad__titulo-seccion {
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--color-borde);
-  font-family: var(--fuente-texto);
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--color-texto);
 }
 .esqueleto {
   display: flex;
@@ -2897,286 +2785,6 @@ h2 {
 .mapa-ubicacion__mi-ubicacion:disabled {
   opacity: var(--opacidad-deshabilitado);
   cursor: default;
-}
-
-/* CU23–CU25: gastos, reparto exacto y balances de la actividad. */
-.gastos {
-  --color-primario: var(--color-finanzas-primario);
-  --color-primario-oscuro: var(--color-finanzas-fuerte);
-  --color-primario-claro: var(--color-finanzas-suave);
-  --color-primario-medio: var(--color-finanzas-medio);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  overflow-wrap: anywhere;
-  gap: 20px;
-  padding-top: 20px;
-}
-.gastos h2,
-.gastos h3,
-.gastos h4,
-.gastos p {
-  margin: 0;
-}
-.gastos__cabecera,
-.gastos__acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: space-between;
-  align-items: center;
-}
-.gastos__cabecera {
-  padding: 18px;
-  border: 1px solid var(--color-borde);
-  border-top: 4px solid var(--color-primario);
-  border-radius: 18px;
-  background: linear-gradient(135deg, var(--color-primario-claro), var(--color-superficie));
-}
-.gastos__cabecera h2 {
-  color: var(--color-primario-oscuro);
-  font-size: 1.375rem;
-  line-height: 1.15;
-}
-.gastos__cabecera .boton {
-  width: 100%;
-  padding: 0 16px;
-}
-.gastos__cabecera > div {
-  display: grid;
-  gap: 8px;
-}
-.gastos__formulario,
-.gastos__detalle {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  max-width: 760px;
-  width: 100%;
-}
-.gastos__campos {
-  display: grid;
-  gap: 8px;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  min-width: 0;
-}
-.gastos__campos > input,
-.gastos__campos > select {
-  font: inherit;
-  color: var(--color-texto);
-  background: var(--color-superficie);
-  border: 1px solid var(--color-borde);
-  border-radius: 12px;
-  padding: 12px;
-  width: 100%;
-  box-sizing: border-box;
-}
-.gastos__campos [aria-invalid='true'] {
-  border-color: var(--color-error);
-}
-.gastos__campos:disabled {
-  opacity: var(--opacidad-deshabilitado);
-}
-.gastos__error {
-  color: var(--color-error);
-  font-size: 0.875rem;
-}
-.gastos__seleccion {
-  border: 1px solid var(--color-borde);
-  border-radius: 14px;
-  padding: 12px;
-  margin-top: 12px;
-  max-height: 320px;
-  overflow-y: auto;
-}
-.gastos__persona {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  min-height: 44px;
-  cursor: pointer;
-}
-.gastos__persona input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--color-primario);
-}
-.gastos__reparto,
-.gastos__balances {
-  background: var(--color-fondo);
-  border: 1px solid var(--color-borde);
-  border-radius: 16px;
-  padding: 18px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-.gastos > .gastos__lista {
-  --color-primario: var(--color-acento);
-  --color-primario-oscuro: var(--color-acento-texto);
-  --color-primario-claro: var(--color-acento-suave);
-  --color-primario-medio: var(--color-acento);
-}
-.gastos__balances {
-  --color-primario: var(--color-balances-primario);
-  --color-primario-oscuro: var(--color-balances-primario);
-  --color-primario-claro: var(--color-balances-suave);
-  --color-primario-medio: var(--color-balances-primario);
-  gap: 16px;
-}
-.gastos__balances > h3 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--color-primario-oscuro);
-  font-family: var(--fuente-titulos);
-  font-size: 1.25rem;
-}
-.gastos__balances > h3::before {
-  content: '';
-  flex: 0 0 4px;
-  height: 20px;
-  border-radius: 2px;
-  background: var(--color-primario);
-}
-.gastos__balances > ul:not(.gastos__lista) > li {
-  padding: 14px;
-  border: 1px solid var(--color-borde);
-  border-radius: 12px;
-  background: var(--color-superficie);
-  box-shadow: var(--sombra-suave);
-}
-.gastos__balances > ul:not(.gastos__lista) > li > strong {
-  color: var(--color-primario-oscuro);
-  font-size: 1.25rem;
-  font-variant-numeric: tabular-nums;
-}
-.gastos__reparto ul,
-.gastos__balances ul,
-.gastos__partes,
-.gastos__lista {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.gastos__reparto li,
-.gastos__balances li,
-.gastos__partes li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-  justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--color-borde);
-}
-.gastos__reparto li > span,
-.gastos__balances li > span,
-.gastos__partes li > span {
-  flex: 1 1 10rem;
-  min-width: 0;
-}
-.gastos__balances li > button {
-  margin-left: auto;
-  max-width: 100%;
-}
-.gastos__lista {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-}
-.gastos__fila {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  text-align: left;
-  font: inherit;
-  color: var(--color-texto);
-  border: 1px solid var(--color-borde);
-  border-radius: 16px;
-  padding: 18px;
-  background: var(--color-superficie);
-  border-left: 3px solid var(--color-primario-medio);
-  box-shadow: var(--sombra-suave);
-  cursor: pointer;
-}
-.gastos__fila:focus-visible {
-  outline: 2px solid var(--color-primario);
-  outline-offset: 3px;
-}
-.gastos__fila:hover {
-  border-color: var(--color-primario);
-  background: var(--color-primario-claro);
-}
-.gastos__fila span {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  flex: 1 1 8rem;
-  min-width: 0;
-  gap: 6px;
-}
-.gastos__fila span strong {
-  white-space: normal;
-}
-.gastos__fila > strong {
-  margin-left: auto;
-  color: var(--color-texto);
-  font-size: 1.0625rem;
-  font-variant-numeric: tabular-nums;
-}
-.gastos__fila small {
-  color: var(--color-texto-suave);
-}
-.gastos__pagador {
-  color: var(--color-texto-informativo);
-  font-weight: 500;
-}
-.gastos__monto {
-  color: var(--color-primario-oscuro);
-  font-size: 1.75rem;
-}
-.gastos__vacio {
-  text-align: center;
-  padding: 32px 12px;
-  color: var(--color-texto-suave);
-}
-.gastos__esqueleto {
-  display: grid;
-  gap: 12px;
-}
-.gastos__esqueleto div {
-  height: 80px;
-  background: var(--color-superficie-sutil);
-  border-radius: 16px;
-}
-.gastos button:disabled {
-  opacity: var(--opacidad-deshabilitado);
-  cursor: default;
-}
-.gastos__reparto strong,
-.gastos__balances strong,
-.gastos__partes strong,
-.gastos__fila > strong {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-/* Restricciones y errores financieros se distinguen de las confirmaciones. */
-.gastos .aviso-advertencia,
-.gastos .aviso-error {
-  color: var(--color-advertencia);
-  background-color: var(--color-advertencia-suave);
-  border-left: 3px solid var(--color-acento);
-}
-.gastos .gastos__error {
-  color: var(--color-advertencia);
-}
-.gastos .gastos__campos [aria-invalid='true'] {
-  border-color: var(--color-acento);
 }
 
 /* CU42: listado propio de actividades iniciadas. */

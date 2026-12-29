@@ -167,6 +167,7 @@ export interface DatosCrearActividad {
   requiereVehiculo: boolean;
   invitados: string[];
   costoEstimadoCentavos: number | null;
+  comprobanteObligatorio: boolean;
 }
 export interface ActividadCreada {
   id: string;

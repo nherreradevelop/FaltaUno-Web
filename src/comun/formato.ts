@@ -200,3 +200,21 @@ export function esHoyEnUruguay(fechaIso: string, ahora = new Date()): boolean {
   const opciones = { timeZone: ZONA_HORARIA, year: 'numeric', month: '2-digit', day: '2-digit' } as const;
   return inicio.toLocaleDateString('es-UY', opciones) === ahora.toLocaleDateString('es-UY', opciones);
 }
+
+const MS_POR_DIA = 24 * 60 * 60 * 1000;
+const MS_DIFERENCIA_CON_URUGUAY = 3 * 60 * 60 * 1000; // UTC-3 todo el año
+
+/** CU09: cuánto falta o cuánto pasó, contando días de calendario en Uruguay: "Es mañana", "Faltan 5 días", "Fue ayer". */
+export function formatearCuantoFalta(fechaIso: string, ahora = new Date()): string {
+  const dias = diaDeCalendario(new Date(fechaIso)) - diaDeCalendario(ahora);
+  if (dias === 0) return 'Es hoy';
+  if (dias === 1) return 'Es mañana';
+  if (dias === -1) return 'Fue ayer';
+  if (dias > 0) return `Faltan ${dias} días`;
+  return `Fue hace ${-dias} días`;
+}
+
+/** Número de día desde 1970 según el almanaque de Uruguay. */
+function diaDeCalendario(fecha: Date): number {
+  return Math.floor((fecha.getTime() - MS_DIFERENCIA_CON_URUGUAY) / MS_POR_DIA);
+}

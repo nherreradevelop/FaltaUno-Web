@@ -13,11 +13,20 @@ export interface ParteGasto {
   participacionId: string;
   montoCentesimos: number;
 }
+/** Archivo adjunto a un gasto o pago; el contenido se pide aparte (api/comprobantes.ts). */
+export interface Comprobante {
+  id: string;
+  tipo: string;
+}
 export interface DatosGasto {
   concepto: string;
   montoCentesimos: number;
   pagadorId: string;
+  /** CU23 RN8: entre todos los de la actividad; la API lo vuelve a dividir si alguien entra o sale. */
+  paraTodos: boolean;
+  /** Vacío con paraTodos. */
   participantes: string[];
+  comprobanteId: string | null;
 }
 export interface Gasto {
   id: string;
@@ -30,22 +39,17 @@ export interface Gasto {
   fechaRegistro: string;
   eliminado: boolean;
   partes: ParteGasto[];
+  paraTodos: boolean;
+  /** CU24 RN11: involucra a alguien que ya salió; solo cambian el concepto y el comprobante. */
+  cerrado: boolean;
+  comprobante: Comprobante | null;
 }
 export interface Balance {
   deudorId: string;
   acreedorId: string;
   montoCentesimos: number;
-}
-export interface OpcionesGasto {
-  personas: PersonaGasto[];
-  puedeEscribir: boolean;
-  motivo: string | null;
-  participacionActualId: string;
-}
-export interface PaginaGastos {
-  gastos: Gasto[];
-  siguienteCursor: string | null;
-  opciones: OpcionesGasto;
+  /** CU34 RN3: invitados externos del deudor incluidos en la deuda. */
+  invitados: string[];
 }
 export interface ResultadoGasto {
   gasto: Gasto;
@@ -60,9 +64,6 @@ export interface IntentoGasto {
 export type EstadoOperacion = { estado: 'confirmada'; resultado: ResultadoGasto } | { estado: 'noRegistrada' };
 const base = (id: string) => `/api/actividades/${encodeURIComponent(id)}`;
 
-export const listarGastos = (id: string, cursor?: string): Promise<PaginaGastos> =>
-  pedir(`${base(id)}/gastos${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`);
-export const obtenerBalances = (id: string): Promise<Balance[]> => pedir(`${base(id)}/balances`);
 export const obtenerGasto = (id: string, gastoId: string): Promise<Gasto> =>
   pedir(`${base(id)}/gastos/${encodeURIComponent(gastoId)}`);
 export const consultarOperacionGasto = (id: string, clave: string): Promise<EstadoOperacion> =>

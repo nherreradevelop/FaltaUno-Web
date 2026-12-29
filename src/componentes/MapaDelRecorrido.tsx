@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Ubicacion } from '../api/tipos';
 import { esElMismoLugar, urlDeMapaEmbebido, urlDeRecorridoEnGoogleMaps } from '../comun/formato';
 import { colorDeAvatar } from '../comun/formato';
@@ -33,13 +33,15 @@ interface PropsMapaDelRecorrido {
   destino: Ubicacion;
   /** CU11 paso 5: puntos de partida de los participantes. Vacío si no hay o si quien mira no forma parte. */
   puntosDePartida: PuntoDePartidaEnMapa[];
+  /** Lo que va arriba del recorrido, en la misma tarjeta (cuándo es la actividad). */
+  children?: ReactNode;
 }
 
 /**
  * CU09 A2: "Cómo llegar": salida y destino juntos con un mapa de Google Maps. Sin salida, solo el destino.
  * En el mapa interactivo también se marcan los puntos de partida de los participantes, con otro tipo de marcador.
  */
-export function MapaDelRecorrido({ origen: origenIndicado, destino, puntosDePartida }: PropsMapaDelRecorrido) {
+export function MapaDelRecorrido({ origen: origenIndicado, destino, puntosDePartida, children }: PropsMapaDelRecorrido) {
   // Si el interactivo falla (key inválida), se vuelve al embebido, que no admite marcadores propios
   const [interactivoFallo, setInteractivoFallo] = useState(false);
   // Estable: es dependencia del efecto que crea el mapa
@@ -53,8 +55,8 @@ export function MapaDelRecorrido({ origen: origenIndicado, destino, puntosDePart
   const usaMapaInteractivo = hayClaveDeGoogleMaps() && !interactivoFallo;
   const mostrarPuntosDePartida = usaMapaInteractivo && puntosDePartida.length > 0;
   return (
-    <section className="tarjeta mapa" aria-labelledby="titulo-mapa">
-      <h2 id="titulo-mapa">Cómo llegar</h2>
+    <section className="tarjeta mapa" aria-label="Cuándo y dónde">
+      {children}
       {unSoloLugar ? (
         <PuntoDelRecorrido tipo="destino" titulo="Lugar" direccion={destino.direccion} enLista={false} />
       ) : (
