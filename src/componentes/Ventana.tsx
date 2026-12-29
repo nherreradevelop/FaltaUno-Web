@@ -7,6 +7,8 @@ interface PropsVentana {
   /** Controles junto al título (por ejemplo, las pestañas). */
   encabezado?: ReactNode;
   ancha?: boolean;
+  /** false en los formularios: un clic afuera no pierde lo escrito. */
+  cierraAlTocarAfuera?: boolean;
   children: ReactNode;
 }
 
@@ -14,7 +16,7 @@ interface PropsVentana {
  * Ventana modal con título y botón para cerrar. Se muestra mientras está montada; el <dialog> maneja el foco.
  * También se cierra con Escape o tocando afuera.
  */
-export function Ventana({ titulo, alCerrar, encabezado, ancha = false, children }: PropsVentana) {
+export function Ventana({ titulo, alCerrar, encabezado, ancha = false, cierraAlTocarAfuera = true, children }: PropsVentana) {
   const referencia = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export function Ventana({ titulo, alCerrar, encabezado, ancha = false, children 
         alCerrar();
       }}
       onClick={(evento) => {
-        if (evento.target === evento.currentTarget) alCerrar();
+        if (cierraAlTocarAfuera && evento.target === evento.currentTarget) alCerrar();
       }}
     >
       <div className="ventana__contenido">

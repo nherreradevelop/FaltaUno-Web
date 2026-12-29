@@ -1,21 +1,40 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { obtenerDetalleDeActividad } from '../api/actividades';
 import type { DetalleActividad, NivelActividad } from '../api/tipos';
-import { formatearDia, formatearFechaHora, formatearHora, formatearMonto, textoDeCuantosFaltan } from '../comun/formato';
+import {
+  formatearCuantoFalta,
+  formatearDia,
+  formatearFechaHora,
+  formatearHora,
+  formatearMonto,
+  textoDeCuantosFaltan,
+} from '../comun/formato';
+import { textoDeSaldo } from '../comun/finanzas';
+import { MENSAJE_SALIDA } from '../comun/salida';
+import { PanelDeGastos } from '../finanzas/PanelDeGastos';
+import { SalirDeActividad } from '../finanzas/SalirDeActividad';
+import { useFinanzas, type ModeloFinanzas } from '../hooks/useFinanzas';
 import { Avatar } from '../componentes/Avatar';
 import { BotonDeSilencio, useSilencioDeActividad, type SilencioDeActividad } from '../componentes/BotonDeSilencio';
 import { FormularioUnirse, type ResultadoAlUnirse } from '../componentes/FormularioUnirse';
-import { GastosDeActividad } from '../componentes/GastosDeActividad';
 import { LimiteDeError } from '../componentes/LimiteDeError';
-import { IconoCompartir, IconoMasOpciones, IconoTilde } from '../componentes/Iconos';
+import {
+  IconoBilletera,
+  IconoCalendario,
+  IconoCompartir,
+  IconoInformacion,
+  IconoMasOpciones,
+  IconoMensaje,
+  IconoTilde,
+} from '../componentes/Iconos';
 import { IconoDeporte } from '../componentes/IconoDeporte';
 import { MapaDelRecorrido } from '../componentes/MapaDelRecorrido';
 import { TarjetaDePronostico } from '../componentes/TarjetaDePronostico';
 import { puntosDePartidaEnMapa } from '../comun/puntosDePartida';
 import type { ResultadoDeRemocionCerrada } from '../comun/remocionDeParticipante';
-import { ParticipantesDeActividad, useParticipantes, type EstadoParticipantes } from '../componentes/ParticipantesDeActividad';
-import { useMisValoraciones, type EstadoMisValoraciones } from '../componentes/ValoracionesDeActividad';
+import { ParticipantesDeActividad, useParticipantes } from '../componentes/ParticipantesDeActividad';
+import { useMisValoraciones } from '../componentes/ValoracionesDeActividad';
 import {
   ACCIONES_DEL_MENU,
   ACCIONES_RAPIDAS,
@@ -25,7 +44,6 @@ import {
   ETIQUETA_NIVEL,
   ETIQUETA_ROL,
   pestanasDisponibles,
-  type DefinicionDePestana,
   type ErrorDeActividad,
   type OpcionPendiente,
   type PestanaDeActividad,
@@ -129,6 +147,9 @@ function PantallaDetalle({ actividadId }: { actividadId: string }) {
     [recargarConAviso],
   );
 
+  /** CU12 paso 11: ya no participa; el detalle se recarga y se puede volver a unir si hay lugar. */
+  const alSalir = useCallback(() => recargarConAviso({ tipo: 'exito', mensaje: MENSAJE_SALIDA }), [recargarConAviso]);
+
   // CU09 E2: se informa que la actividad no está disponible y se vuelve al inicio
   if (estado.tipo === 'noDisponible') {
     return <Navigate to="/" replace state={{ aviso: estado.mensaje }} />;
@@ -169,6 +190,7 @@ function PantallaDetalle({ actividadId }: { actividadId: string }) {
           silencio={silencio}
           alTerminarIncorporacion={alTerminarIncorporacion}
           alTerminarRemocion={alTerminarRemocion}
+          alSalir={alSalir}
         />
       )}
     </main>
@@ -222,56 +244,48 @@ function EsqueletoDeCarga() {
   );
 }
 
-/**
- * Disposición: a la izquierda lo que el usuario lee para decidir (qué, cuándo, si hay lugar, quién va, pronóstico,
- * cómo llegar); a la derecha lo que puede hacer y las pestañas. En pantallas angostas las dos columnas se apilan.
- */
 interface PropsDetalle {
   actividad: DetalleActividad;
   silencio: SilencioDeActividad;
   alTerminarIncorporacion: (resultado: ResultadoAlUnirse) => void;
   alTerminarRemocion: (resultado: ResultadoDeRemocionCerrada) => void;
+  alSalir: () => void;
 }
 
-function DetalleDeLaActividad({ actividad, silencio, alTerminarIncorporacion, alTerminarRemocion }: PropsDetalle) {
-  const participantes = useParticipantes(actividad.id, actividad.opciones.includes('verParticipantes'));
-  // CU21: solo si la API ofrece valorar (actividad Iniciada o Archivada y el usuario forma parte, RN5)
-  const puedeValorar = actividad.opciones.includes('valorar');
-  const valoraciones = useMisValoraciones(actividad.id, puedeValorar);
-  const [pestanaActiva, setPestanaActiva] = useState<PestanaDeActividad>('participantes');
-  // Memo: el mapa vuelve a marcar los puntos solo cuando cambia la lista, no en cada render
-  const puntosDePartida = useMemo(() => puntosDePartidaEnMapa(participantes.participantes), [participantes.participantes]);
+/** Arriba qué es la actividad y qué se puede hacer; abajo, las secciones a lo ancho: Detalle, Chat y Gastos. */
+function DetalleDeLaActividad({ actividad, silencio, alTerminarIncorporacion, alTerminarRemocion, alSalir }: PropsDetalle) {
+  // Una sola consulta para el saldo de la pestaña, la sección Gastos y la salida
+  const finanzas = useFinanzas(actividad.id, actividad.opciones.includes('verGastos'));
+  const [pestanaActiva, setPestanaActiva] = useState<PestanaDeActividad>('detalle');
   /** CU11 FP paso 3: el formulario para unirse se abre desde la acción principal. */
   const [formularioAbierto, setFormularioAbierto] = useState(false);
+  const [saliendo, setSaliendo] = useState(false);
+
+  function abrirSalida() {
+    setSaliendo(true);
+  }
 
   return (
-    <div className="actividad__columnas">
-      <div className="actividad__principal">
+    <>
+      <header className="actividad__encabezado">
         <Cabecera actividad={actividad} />
-        <Resumen actividad={actividad} />
-        {actividad.descripcion && (
-          <section className="tarjeta actividad__bloque-descripcion">
-            <p className="actividad__descripcion">{actividad.descripcion}</p>
-          </section>
-        )}
-        <Pronostico actividad={actividad} />
-        {/* CU09 A2: salida, destino y mapa juntos */}
-        {actividad.opciones.includes('verMapa') && (
-          <MapaDelRecorrido origen={actividad.origen} destino={actividad.destino} puntosDePartida={puntosDePartida} />
-        )}
-      </div>
-
-      <aside className="actividad__lateral">
         <Acciones actividad={actividad} silencio={silencio} alUnirse={() => setFormularioAbierto(true)} />
-        <Pestanas
-          actividad={actividad}
-          participantes={participantes}
-          valoraciones={puedeValorar ? valoraciones : null}
-          pestanaActiva={pestanaActiva}
-          alElegirPestana={setPestanaActiva}
-          alTerminarRemocion={alTerminarRemocion}
-        />
-      </aside>
+      </header>
+      <AvisoDeEstado actividad={actividad} />
+      <Pestanas actividad={actividad} finanzas={finanzas} pestanaActiva={pestanaActiva} alElegirPestana={setPestanaActiva} />
+      <div
+        role="tabpanel"
+        id={`panel-${pestanaActiva}`}
+        aria-labelledby={pestanasDisponibles(actividad.opciones).length > 1 ? `pestana-${pestanaActiva}` : undefined}
+      >
+        {/* Se oculta en vez de desmontarse: al volver de Gastos no se piden de nuevo los participantes ni el mapa */}
+        <div hidden={pestanaActiva !== 'detalle'}>
+          <SeccionDetalle actividad={actividad} alTerminarRemocion={alTerminarRemocion} alPedirSalir={abrirSalida} />
+        </div>
+        {/* Pendiente: CU16 (chat grupal) */}
+        {pestanaActiva === 'chat' && <p className="tarjeta texto-suave">{TEXTO_PROXIMAMENTE}.</p>}
+        {pestanaActiva === 'gastos' && <PanelDeGastos actividadId={actividad.id} modelo={finanzas} />}
+      </div>
 
       {actividad.opciones.includes('unirse') && (
         <FormularioUnirse
@@ -284,6 +298,83 @@ function DetalleDeLaActividad({ actividad, silencio, alTerminarIncorporacion, al
           }}
         />
       )}
+      {saliendo && finanzas.finanzas && (
+        <SalirDeActividad
+          actividadId={actividad.id}
+          nombreDeActividad={actividad.nombre}
+          opciones={finanzas.finanzas.opciones}
+          alSalir={() => {
+            setSaliendo(false);
+            alSalir();
+          }}
+          alIrAGastos={() => {
+            setSaliendo(false);
+            setPestanaActiva('gastos');
+          }}
+          alCerrar={() => setSaliendo(false)}
+        />
+      )}
+    </>
+  );
+}
+
+interface PropsSeccionDetalle {
+  actividad: DetalleActividad;
+  alTerminarRemocion: (resultado: ResultadoDeRemocionCerrada) => void;
+  alPedirSalir: () => void;
+}
+
+/** A la izquierda lo que se lee para decidir (cuándo, dónde, pronóstico); a la derecha, quiénes van. */
+function SeccionDetalle({ actividad, alTerminarRemocion, alPedirSalir }: PropsSeccionDetalle) {
+  const participantes = useParticipantes(actividad.id, actividad.opciones.includes('verParticipantes'));
+  // CU21: solo si la API ofrece valorar (actividad Iniciada o Archivada y el usuario forma parte, RN5)
+  const puedeValorar = actividad.opciones.includes('valorar');
+  const valoraciones = useMisValoraciones(actividad.id, puedeValorar);
+  // Memo: el mapa vuelve a marcar los puntos solo cuando cambia la lista, no en cada render
+  const puntosDePartida = useMemo(() => puntosDePartidaEnMapa(participantes.participantes), [participantes.participantes]);
+
+  return (
+    <div className="actividad__columnas">
+      <div className="actividad__principal">
+        {actividad.descripcion && (
+          <section className="tarjeta" aria-label="Descripción">
+            <p className="actividad__descripcion">{actividad.descripcion}</p>
+          </section>
+        )}
+        {/* CU09 A2: cuándo, salida, destino y mapa juntos */}
+        {actividad.opciones.includes('verMapa') ? (
+          <MapaDelRecorrido origen={actividad.origen} destino={actividad.destino} puntosDePartida={puntosDePartida}>
+            <Cuando actividad={actividad} />
+          </MapaDelRecorrido>
+        ) : (
+          <section className="tarjeta" aria-label="Cuándo">
+            <Cuando actividad={actividad} />
+          </section>
+        )}
+        <Pronostico actividad={actividad} />
+      </div>
+
+      <aside className="actividad__lateral">
+        <section className="tarjeta actividad__van" aria-labelledby="titulo-van">
+          <LugaresDeLaActividad actividad={actividad} />
+          {/* CU09 A1: con la opción de remover si es el organizador (CU31) y las valoraciones (CU21) */}
+          {actividad.opciones.includes('verParticipantes') && (
+            <ParticipantesDeActividad
+              actividadId={actividad.id}
+              lista={participantes}
+              puedeRemover={actividad.opciones.includes('removerParticipantes')}
+              alTerminarRemocion={alTerminarRemocion}
+              valoraciones={puedeValorar ? valoraciones : null}
+            />
+          )}
+        </section>
+        {/* CU12: abre la confirmación o lo que falta resolver */}
+        {actividad.opciones.includes('abandonar') && (
+          <button type="button" className="actividad__salir" onClick={alPedirSalir}>
+            Salir de la actividad
+          </button>
+        )}
+      </aside>
     </div>
   );
 }
@@ -292,9 +383,13 @@ function Cabecera({ actividad }: { actividad: DetalleActividad }) {
   const etiquetaRol = ETIQUETA_ROL[actividad.miRol];
   return (
     <section className="actividad__cabecera">
-      <ul className="actividad__etiquetas" aria-label="Estado y nivel">
+      <ul className="actividad__etiquetas" aria-label="Estado, deporte y nivel">
         {/* CU09 RN4: estado de la actividad */}
         <li className={`etiqueta etiqueta--${actividad.estado}`}>{ETIQUETA_ESTADO[actividad.estado]}</li>
+        <li className="etiqueta etiqueta--neutra boton-con-icono">
+          <IconoDeporte clave={actividad.deporte.icono} tamano={16} />
+          {actividad.deporte.nombre}
+        </li>
         <li className="etiqueta etiqueta--neutra">{ETIQUETA_NIVEL[actividad.nivel]}</li>
         {/* CU09 FP paso 3: relación del usuario con la actividad */}
         {etiquetaRol && (
@@ -306,15 +401,7 @@ function Cabecera({ actividad }: { actividad: DetalleActividad }) {
       </ul>
       <h1>{actividad.nombre}</h1>
       {/* Si el organizador es el propio usuario, ya lo dice la etiqueta "Sos el organizador" */}
-      {/* Organizador a la izquierda y deporte a la derecha, en la misma fila */}
-      <div className="actividad__fila-organizador">
-        {actividad.miRol !== 'organizador' ? <Organizador organizador={actividad.organizador} /> : <span />}
-        <span className="actividad__deporte">
-          <IconoDeporte clave={actividad.deporte.icono} tamano={20} />
-          {actividad.deporte.nombre}
-        </span>
-      </div>
-      <AvisoDeEstado actividad={actividad} />
+      {actividad.miRol !== 'organizador' && <Organizador organizador={actividad.organizador} />}
     </section>
   );
 }
@@ -329,11 +416,11 @@ function LugaresDeLaActividad({ actividad }: { actividad: DetalleActividad }) {
   const libres = cupoMaximo - ocupados;
   const mostrarCuantosFaltan = actividad.estado === 'programada' && libres > 0;
   return (
-    <div className="tarjeta actividad__dato actividad__lugares">
+    <>
       <div className="actividad__lugares-cabecera">
-        <p className="actividad__dato-valor">
-          Participantes · {cuposOcupados} de {cupoMaximo}
-        </p>
+        <h2 id="titulo-van">
+          Van {cuposOcupados} de {cupoMaximo}
+        </h2>
         {mostrarCuantosFaltan && <span className="etiqueta actividad__faltan">{textoDeCuantosFaltan(libres)}</span>}
       </div>
       <div
@@ -348,33 +435,27 @@ function LugaresDeLaActividad({ actividad }: { actividad: DetalleActividad }) {
           <span key={indice} className={indice < ocupados ? 'lugares__punto' : 'lugares__punto lugares__punto--libre'} />
         ))}
       </div>
-    </div>
+    </>
   );
 }
 
-/** Lo que decide si me uno: cuándo, si hay lugar y cuánto sale el traslado. */
-function Resumen({ actividad }: { actividad: DetalleActividad }) {
+/** Fecha, cuánto falta y cuánto sale el traslado. */
+function Cuando({ actividad }: { actividad: DetalleActividad }) {
   return (
-    <section className="actividad__resumen" aria-label="Resumen de la actividad">
-      <div className="tarjeta actividad__dato">
-        <p className="actividad__dato-titulo">Cuándo</p>
-        {/* Día y hora en una línea si entran; si la tarjeta es angosta, en dos (sin el separador) */}
-        <p className="actividad__dato-valor actividad__cuando">
-          <span className="actividad__dato-linea">{formatearDia(actividad.fechaHoraInicio)}</span>
-          <span className="actividad__cuando-separador" aria-hidden="true">
-            {' · '}
-          </span>
-          <span className="actividad__dato-linea">{formatearHora(actividad.fechaHoraInicio)}</span>
+    <div className="actividad__renglon">
+      <IconoCalendario />
+      <div>
+        <p>
+          <strong>
+            {formatearDia(actividad.fechaHoraInicio)} · {formatearHora(actividad.fechaHoraInicio)}
+          </strong>
         </p>
+        <p className="texto-suave">{formatearCuantoFalta(actividad.fechaHoraInicio)}</p>
+        {actividad.costoEstimadoCentesimos !== null && (
+          <p className="texto-suave">Traslado estimado: {formatearMonto(actividad.costoEstimadoCentesimos)}</p>
+        )}
       </div>
-      <LugaresDeLaActividad actividad={actividad} />
-      {actividad.costoEstimadoCentesimos !== null && (
-        <div className="tarjeta actividad__dato">
-          <p className="actividad__dato-titulo">Traslado estimado</p>
-          <p className="actividad__dato-valor">{formatearMonto(actividad.costoEstimadoCentesimos)}</p>
-        </div>
-      )}
-    </section>
+    </div>
   );
 }
 
@@ -384,7 +465,7 @@ function Organizador({ organizador }: { organizador: DetalleActividad['organizad
   }
   return (
     <Link to={`/usuarios/${organizador.id}`} className="actividad__organizador">
-      <Avatar nombre={organizador.nombre} fotoUrl={organizador.fotoUrl} tamano={40} />
+      <Avatar nombre={organizador.nombre} fotoUrl={organizador.fotoUrl} tamano={32} />
       <span>Organiza {organizador.nombre}</span>
     </Link>
   );
@@ -437,7 +518,7 @@ function Pronostico({ actividad }: { actividad: DetalleActividad }) {
     if (!faltaParaElPronostico(actividad)) return null;
     return (
       <section className="tarjeta actividad__pronostico" aria-labelledby="titulo-pronostico">
-        <h2 id="titulo-pronostico">Pronóstico para la actividad</h2>
+        <h2 id="titulo-pronostico">Pronóstico</h2>
         <p>
           Todavía no hay pronóstico para este día. Aparecerá <strong>una semana antes</strong> de la fecha de inicio.
         </p>
@@ -459,7 +540,7 @@ function Pronostico({ actividad }: { actividad: DetalleActividad }) {
   // Informes viejos: solo texto
   return (
     <section className="tarjeta actividad__pronostico" aria-labelledby="titulo-pronostico">
-      <h2 id="titulo-pronostico">Pronóstico para la actividad</h2>
+      <h2 id="titulo-pronostico">Pronóstico</h2>
       {pronostico.nivelRecomendado && (
         <p className="actividad__nivel-recomendado">{textoAptoPara(pronostico.nivelRecomendado)}.</p>
       )}
@@ -491,12 +572,13 @@ function Acciones({ actividad, silencio, alUnirse }: PropsAcciones) {
   const rapidas = accionesOfrecidas(ACCIONES_RAPIDAS, actividad.opciones);
   const delMenu = accionesOfrecidas(ACCIONES_DEL_MENU, actividad.opciones);
   const rapidasPendientes = rapidas.filter((accion) => accion.opcion !== 'silenciar');
+  const cantidadPendientes = rapidasPendientes.length + delMenu.length;
   if (principal === null && rapidas.length === 0 && delMenu.length === 0) {
     return null;
   }
 
   return (
-    <section className="tarjeta actividad__acciones" aria-label="Acciones">
+    <section className="actividad__acciones" aria-label="Acciones">
       {principal && (
         <button type="button" className="boton actividad__accion-principal" onClick={alUnirse}>
           {principal.etiqueta}
@@ -523,8 +605,12 @@ function Acciones({ actividad, silencio, alUnirse }: PropsAcciones) {
         {delMenu.length > 0 && <MenuDeOpciones acciones={delMenu} />}
       </div>
       {/* Que un botón apagado no parezca roto: se avisa a la vista, no solo al pasar el mouse */}
-      {(rapidasPendientes.length > 0 || delMenu.length > 0) && (
-        <p className="actividad__proximamente">Estas opciones van a estar disponibles próximamente.</p>
+      {cantidadPendientes > 0 && (
+        <p className="actividad__proximamente">
+          {cantidadPendientes === 1
+            ? 'Esta opción va a estar disponible próximamente.'
+            : 'Estas opciones van a estar disponibles próximamente.'}
+        </p>
       )}
     </section>
   );
@@ -558,104 +644,45 @@ function MenuDeOpciones({ acciones }: { acciones: OpcionPendiente[] }) {
 /** Opciones de casos de uso pendientes: al usuario no se le muestra el código interno. */
 const TEXTO_PROXIMAMENTE = 'Disponible próximamente';
 
+const ICONOS_DE_PESTANA = {
+  detalle: IconoInformacion,
+  chat: IconoMensaje,
+  gastos: IconoBilletera,
+} satisfies Record<PestanaDeActividad, () => ReactNode>;
+
 interface PropsPestanas {
   actividad: DetalleActividad;
-  participantes: EstadoParticipantes;
-  valoraciones: EstadoMisValoraciones | null;
+  finanzas: ModeloFinanzas;
   pestanaActiva: PestanaDeActividad;
   alElegirPestana: (pestana: PestanaDeActividad) => void;
-  alTerminarRemocion: (resultado: ResultadoDeRemocionCerrada) => void;
 }
 
-/** Participantes (A1), Chat y Gastos en la misma pantalla, como pestañas. */
-function Pestanas({ actividad, participantes, valoraciones, pestanaActiva, alElegirPestana, alTerminarRemocion }: PropsPestanas) {
+/** Detalle, Chat y Gastos. A quien no participa solo le corresponde el detalle: no se muestran pestañas. */
+function Pestanas({ actividad, finanzas, pestanaActiva, alElegirPestana }: PropsPestanas) {
   const pestanas = pestanasDisponibles(actividad.opciones);
-  const definicionActiva = pestanas.find(({ pestana }) => pestana === pestanaActiva) ?? pestanas[0];
-
-  if (definicionActiva === undefined) {
-    return null;
-  }
-
-  // Una sola pestaña no se muestra como pestaña: queda como título de la sección
-  if (pestanas.length === 1) {
-    return (
-      <section className="tarjeta actividad__pestanas" aria-labelledby="titulo-unica-seccion">
-        <h2 id="titulo-unica-seccion" className="actividad__titulo-seccion">
-          {tituloDePestana(definicionActiva, actividad)}
-        </h2>
-        <ContenidoDePestana
-          definicion={definicionActiva}
-          actividad={actividad}
-          participantes={participantes}
-          valoraciones={valoraciones}
-          alTerminarRemocion={alTerminarRemocion}
-        />
-      </section>
-    );
-  }
-
+  if (pestanas.length === 1) return null;
+  const saldo = finanzas.finanzas && textoDeSaldo(finanzas.finanzas);
   return (
-    <section className="tarjeta actividad__pestanas">
-      <div className="pestanas" role="tablist" aria-label="Secciones de la actividad">
-        {pestanas.map(({ pestana, etiqueta }) => (
+    <div className="pestanas" role="tablist" aria-label="Secciones de la actividad">
+      {pestanas.map(({ pestana, etiqueta }) => {
+        const Icono = ICONOS_DE_PESTANA[pestana];
+        return (
           <button
             key={pestana}
             type="button"
             role="tab"
             id={`pestana-${pestana}`}
-            aria-selected={pestana === definicionActiva.pestana}
+            aria-selected={pestana === pestanaActiva}
             aria-controls={`panel-${pestana}`}
             className="pestanas__pestana"
             onClick={() => alElegirPestana(pestana)}
           >
-            {tituloDePestana({ pestana, etiqueta }, actividad)}
+            <Icono />
+            {etiqueta}
+            {pestana === 'gastos' && saldo && <span className="pestanas__dato">{saldo.texto}</span>}
           </button>
-        ))}
-      </div>
-
-      <div role="tabpanel" id={`panel-${definicionActiva.pestana}`} aria-labelledby={`pestana-${definicionActiva.pestana}`}>
-        <ContenidoDePestana
-          definicion={definicionActiva}
-          actividad={actividad}
-          participantes={participantes}
-          valoraciones={valoraciones}
-          alTerminarRemocion={alTerminarRemocion}
-        />
-      </div>
-    </section>
-  );
-}
-
-/** Participantes muestra cuántos lugares están ocupados (incluye invitados externos, que tienen fila propia). */
-function tituloDePestana(
-  { pestana, etiqueta }: Pick<DefinicionDePestana, 'pestana' | 'etiqueta'>,
-  actividad: DetalleActividad,
-): string {
-  return pestana === 'participantes' ? `${etiqueta} (${actividad.cuposOcupados})` : etiqueta;
-}
-
-interface PropsContenido {
-  definicion: DefinicionDePestana;
-  actividad: DetalleActividad;
-  participantes: EstadoParticipantes;
-  valoraciones: EstadoMisValoraciones | null;
-  alTerminarRemocion: (resultado: ResultadoDeRemocionCerrada) => void;
-}
-
-function ContenidoDePestana({ definicion, actividad, participantes, valoraciones, alTerminarRemocion }: PropsContenido) {
-  if (definicion.pestana === 'gastos') return <GastosDeActividad key={actividad.id} actividadId={actividad.id} />;
-  // Pendiente: CU16 (chat grupal) y CU34 (gastos y balances)
-  if (definicion.casoDeUsoPendiente !== null) {
-    return <p className="texto-suave">{TEXTO_PROXIMAMENTE}.</p>;
-  }
-  // CU09 A1: con la opción de remover si es el organizador (CU31) y las valoraciones (CU21)
-  return (
-    <ParticipantesDeActividad
-      actividadId={actividad.id}
-      lista={participantes}
-      puedeRemover={actividad.opciones.includes('removerParticipantes')}
-      alTerminarRemocion={alTerminarRemocion}
-      valoraciones={valoraciones}
-    />
+        );
+      })}
+    </div>
   );
 }

@@ -34,7 +34,8 @@ export interface OpcionPendiente {
  * CU09 FP paso 4: las acciones se reparten en tres lugares, de más a menos usadas. Todas pertenecen a otro caso de
  * uso: se muestran deshabilitadas hasta que exista (unirse, CU11, ya está). La API decide cuáles corresponden a cada usuario (RN2).
  * "Modificar mi participación" (CU28) no se muestra por decisión del equipo, aunque la API la siga ofreciendo.
- * "Valorar" (CU21) no es un botón aparte: son estrellas junto a cada participante, en la pestaña Participantes.
+ * "Valorar" (CU21) no es un botón aparte: son estrellas junto a cada participante.
+ * "Salir de la actividad" (CU12) va debajo de los participantes.
  */
 
 /**
@@ -57,7 +58,6 @@ export const ACCIONES_DEL_MENU: OpcionPendiente[] = [
   { opcion: 'editar', etiqueta: 'Editar actividad', casoDeUso: 'CU29' }, // Pendiente: CU29
   { opcion: 'archivar', etiqueta: 'Archivar', casoDeUso: 'CU32' }, // Pendiente: CU32
   { opcion: 'cancelar', etiqueta: 'Cancelar actividad', casoDeUso: 'CU13', esPeligrosa: true }, // Pendiente: CU13
-  { opcion: 'abandonar', etiqueta: 'Abandonar actividad', casoDeUso: 'CU12', esPeligrosa: true }, // Pendiente: CU12
 ];
 
 /** La acción principal según las opciones de la API (unirse, si no participa y hay lugar), o null. */
@@ -96,30 +96,27 @@ export function resumenDeQuienesVan(participantes: ParticipanteDeActividad[], cu
   return `${nombres.join(', ')} y ${resto} más`;
 }
 
-/**
- * Pestañas al pie del detalle (los datos, el pronóstico y el mapa quedan siempre visibles arriba).
- * Chat y Gastos aparecen solo si la API ofrece esa opción (RN2, RN5).
- */
-export type PestanaDeActividad = 'participantes' | 'chat' | 'gastos';
+/** Secciones del detalle, a lo ancho. Chat y Gastos aparecen solo si la API ofrece esa opción (RN2, RN5). */
+export type PestanaDeActividad = 'detalle' | 'chat' | 'gastos';
 
 export interface DefinicionDePestana {
   pestana: PestanaDeActividad;
   etiqueta: string;
-  /** Opción que la API tiene que ofrecer para mostrar la pestaña. */
-  opcion: OpcionDeActividad;
+  /** Opción que la API tiene que ofrecer para mostrar la pestaña; null si se muestra siempre. */
+  opcion: OpcionDeActividad | null;
   /** Caso de uso que todavía falta para mostrar el contenido; null si ya está implementada. */
   casoDeUsoPendiente: string | null;
 }
 
 export const PESTANAS: DefinicionDePestana[] = [
-  { pestana: 'participantes', etiqueta: 'Participantes', opcion: 'verParticipantes', casoDeUsoPendiente: null }, // A1
+  { pestana: 'detalle', etiqueta: 'Detalle', opcion: null, casoDeUsoPendiente: null },
   { pestana: 'chat', etiqueta: 'Chat', opcion: 'verChat', casoDeUsoPendiente: 'CU16' }, // Pendiente: CU16
-  { pestana: 'gastos', etiqueta: 'Gastos', opcion: 'verGastos', casoDeUsoPendiente: null }, // CU23–CU25; Pendiente: resto de CU34
+  { pestana: 'gastos', etiqueta: 'Gastos', opcion: 'verGastos', casoDeUsoPendiente: null }, // CU34
 ];
 
 /** Las pestañas que corresponden según las opciones que ofreció la API. */
 export function pestanasDisponibles(opciones: OpcionDeActividad[]): DefinicionDePestana[] {
-  return PESTANAS.filter(({ opcion }) => opciones.includes(opcion));
+  return PESTANAS.filter(({ opcion }) => opcion === null || opciones.includes(opcion));
 }
 
 /** CU09 A1: una fila de la lista de participantes. Los invitados externos tienen fila propia, debajo de quien los trae. */

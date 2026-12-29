@@ -62,11 +62,11 @@ function esHoraDeTendencia(valor: unknown): boolean {
     typeof valor.unidadViento === 'string'
   );
 }
+function sonHoras(valor: unknown): boolean {
+  return Array.isArray(valor) && valor.every(esHoraDeTendencia);
+}
 function esMejorHorario(valor: unknown): boolean {
-  return (
-    valor === null ||
-    (esObjeto(valor) && typeof valor.texto === 'string' && Array.isArray(valor.horas) && valor.horas.every(esHoraDeTendencia))
-  );
+  return valor === null || (esObjeto(valor) && typeof valor.texto === 'string' && sonHoras(valor.horas));
 }
 /** CU15: la tarjeta es opcional para seguir mostrando los informes viejos (solo texto). */
 function esTarjetaPronostico(valor: unknown): boolean {
@@ -82,6 +82,7 @@ function esTarjetaPronostico(valor: unknown): boolean {
     Array.isArray(valor.avisos) &&
     valor.avisos.every((aviso) => typeof aviso === 'string') &&
     esTextoNullable(valor.interpretacion) &&
+    (valor.horas === undefined || sonHoras(valor.horas)) &&
     esMejorHorario(valor.mejorHorario) &&
     esTextoNullable(valor.consejo)
   );

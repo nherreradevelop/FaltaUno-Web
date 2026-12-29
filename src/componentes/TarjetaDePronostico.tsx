@@ -1,4 +1,5 @@
 import type { ColorSemaforo, DatoDestacadoDelPronostico, HoraDeTendencia, TarjetaPronostico } from '../api/tipos';
+import { IconoDelPronostico } from './IconoDelPronostico';
 
 const LUCES_DEL_SEMAFORO: ColorSemaforo[] = ['rojo', 'amarillo', 'verde'];
 
@@ -11,21 +12,20 @@ interface PropsTarjetaDePronostico {
 }
 
 /**
- * CU15: tarjeta del pronóstico dentro del detalle de la actividad (igual que en mobile). Los datos ya vienen armados
+ * CU15: tarjeta del pronóstico dentro del detalle de la actividad (en mobile, resumida: el resto va en una hoja). Los datos ya vienen armados
  * por la API según el deporte; acá solo se dibujan. El semáforo siempre lleva su veredicto en texto (el color no es
  * la única señal). Con IA suma titular, interpretación, mejor horario y consejo; sin IA muestra solo datos y avisos.
  */
 export function TarjetaDePronostico({ tarjeta, horaActividad, aptoPara }: PropsTarjetaDePronostico) {
-  const [datoPrincipal, ...otrosDatos] = tarjeta.datos;
   return (
     <>
       <div className="pronostico__cabecera">
-        <h2 id="titulo-pronostico">Pronóstico para la actividad</h2>
+        <h2 id="titulo-pronostico">Pronóstico</h2>
         <span className="pronostico__hora-actividad">a las {horaActividad}</span>
       </div>
       <Semaforo tarjeta={tarjeta} />
-      {datoPrincipal && <DatoPrincipal dato={datoPrincipal} otrosDatos={otrosDatos} />}
-      {tarjeta.mejorHorario && <MejorHorarioSugerido mejorHorario={tarjeta.mejorHorario} horaActividad={horaActividad} />}
+      <Datos datos={tarjeta.datos} />
+      <HoraPorHora tarjeta={tarjeta} horaActividad={horaActividad} />
       {aptoPara && <p className="pronostico__apto">{aptoPara}</p>}
       {tarjeta.avisos.length > 0 && (
         <ul className="pronostico__avisos" aria-label="Avisos">
@@ -36,7 +36,7 @@ export function TarjetaDePronostico({ tarjeta, horaActividad, aptoPara }: PropsT
       )}
       {tarjeta.interpretacion && <p>{tarjeta.interpretacion}</p>}
       {tarjeta.consejo && (
-        <p className="pronostico__consejo">
+        <p>
           <strong>Consejo:</strong> {tarjeta.consejo}
         </p>
       )}
@@ -44,37 +44,21 @@ export function TarjetaDePronostico({ tarjeta, horaActividad, aptoPara }: PropsT
   );
 }
 
-/** El primer dato que manda la API va grande, como titular; los demás, cada uno en su recuadro. */
-function DatoPrincipal({ dato, otrosDatos }: { dato: DatoDestacadoDelPronostico; otrosDatos: DatoDestacadoDelPronostico[] }) {
+/** Todos los datos pesan lo mismo, en una fila; en angosto, cuatro van de a dos. */
+function Datos({ datos }: { datos: DatoDestacadoDelPronostico[] }) {
+  if (datos.length === 0) return null;
   return (
-    <>
-      <div className="pronostico__principal">
-        <span className="pronostico__icono" aria-hidden="true">
-          {dato.icono}
-        </span>
-        <div>
-          <p className="pronostico__valor">
-            {dato.valor}
-            {dato.unidad && <span className="pronostico__unidad">{dato.unidad}</span>}
-          </p>
-          <p className="pronostico__descripcion">{dato.etiqueta}</p>
-        </div>
-      </div>
-      {otrosDatos.length > 0 && (
-        <ul className="pronostico__datos" aria-label="Datos del pronóstico">
-          {otrosDatos.map((otro) => (
-            <li key={otro.etiqueta} className="pronostico__dato">
-              <span className="pronostico__dato-valor">
-                <span aria-hidden="true">{otro.icono}</span>
-                {otro.valor}
-                {otro.unidad && <span className="pronostico__dato-unidad">{otro.unidad}</span>}
-              </span>
-              <span className="pronostico__dato-etiqueta">{otro.etiqueta}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
+    <ul className="pronostico__datos" aria-label="Datos del pronóstico">
+      {datos.map((dato) => (
+        <li key={dato.etiqueta} className="pronostico__dato">
+          <span className="pronostico__dato-valor">
+            <IconoDelPronostico emoji={dato.icono} />
+            {dato.unidad ? `${dato.valor}\u00a0${dato.unidad}` : dato.valor}
+          </span>
+          <span className="pronostico__dato-etiqueta">{dato.etiqueta}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -98,22 +82,30 @@ function Semaforo({ tarjeta }: { tarjeta: TarjetaPronostico }) {
   );
 }
 
-function MejorHorarioSugerido({
-  mejorHorario,
-  horaActividad,
-}: {
-  mejorHorario: NonNullable<TarjetaPronostico['mejorHorario']>;
-  horaActividad: string;
-}) {
+/** Las horas del pronóstico; una API anterior solo las mandaba junto con el horario sugerido. */
+function horasDe(tarjeta: TarjetaPronostico): HoraDeTendencia[] {
+  return tarjeta.horas ?? tarjeta.mejorHorario?.horas ?? [];
+}
+
+/** Las horas van siempre; arriba, el horario sugerido si la IA encontró uno mejor. */
+function HoraPorHora({ tarjeta, horaActividad }: { tarjeta: TarjetaPronostico; horaActividad: string }) {
+  const horas = horasDe(tarjeta);
+  if (horas.length === 0 && tarjeta.mejorHorario === null) return null;
+  const estaLaDeLaActividad = horas.some(({ hora }) => esLaMismaHora(hora, horaActividad));
   return (
     <div className="pronostico__tendencia">
-      <p className="pronostico__tendencia-texto">{mejorHorario.texto}</p>
-      {mejorHorario.horas.length > 0 && (
-        <ul className="pronostico__horas" aria-label="Próximas horas">
-          {mejorHorario.horas.map((hora) => (
-            <ColumnaDeHora key={hora.hora} hora={hora} esLaDeLaActividad={esLaMismaHora(hora.hora, horaActividad)} />
-          ))}
-        </ul>
+      <p className="pronostico__tendencia-texto">{tarjeta.mejorHorario?.texto ?? 'Hora por hora'}</p>
+      {horas.length > 0 && (
+        <>
+          <ul className="pronostico__horas" aria-label="Próximas horas">
+            {horas.map((hora) => (
+              <ColumnaDeHora key={hora.hora} hora={hora} esLaDeLaActividad={esLaMismaHora(hora.hora, horaActividad)} />
+            ))}
+          </ul>
+          <p className="pronostico__nota">
+            Viento y probabilidad de lluvia.{estaLaDeLaActividad && ' La hora marcada es la de la actividad.'}
+          </p>
+        </>
       )}
     </div>
   );
@@ -127,10 +119,7 @@ function ColumnaDeHora({ hora, esLaDeLaActividad }: { hora: HoraDeTendencia; esL
       <b>
         {hora.viento} {hora.unidadViento}
       </b>
-      <span className="pronostico__barra" aria-hidden="true">
-        <span style={{ height: `${Math.max(6, hora.probabilidadLluvia)}%` }} />
-      </span>
-      <span>{hora.probabilidadLluvia} % lluvia</span>
+      <span>{hora.probabilidadLluvia} %</span>
     </li>
   );
 }

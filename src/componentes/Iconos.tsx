@@ -168,3 +168,67 @@ export function IconoAlerta() {
     </svg>
   );
 }
+
+/** Clip: un gasto o pago con comprobante (CU23 RN11). */
+export function IconoComprobante({ tamano = 18 }: { tamano?: number }) {
+  return (
+    <svg {...PROPS_SVG} width={tamano} height={tamano}>
+      <path d="m20.5 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6l8-8" />
+    </svg>
+  );
+}
+
+/** Dos flechas: plata que pasó de una persona a otra (CU26). */
+export function IconoPago() {
+  return (
+    <svg {...PROPS_SVG}>
+      <path d="M4 8h15m0 0-3.5-3.5M19 8l-3.5 3.5M20 16H5m0 0 3.5-3.5M5 16l3.5 3.5" />
+    </svg>
+  );
+}
+
+/** Se volvieron a dividir los gastos (CU34 RN6). */
+export function IconoRecalculo() {
+  return (
+    <svg {...PROPS_SVG}>
+      <path d="M20 11a8 8 0 0 0-14.3-4L4 9m0-5v5h5M4 13a8 8 0 0 0 14.3 4L20 15m0 5v-5h-5" />
+    </svg>
+  );
+}
+
+export function IconoMas() {
+  return (
+    <svg {...PROPS_SVG}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+export function IconoCalendario() {
+  return (
+    <svg {...PROPS_SVG} width={20} height={20}>
+      <rect x="4" y="5" width="16" height="16" rx="2" />
+      <path d="M4 10h16M8 3v4M16 3v4" />
+    </svg>
+  );
+}
+
+/** Información: pestaña Detalle de la actividad (CU09). */
+export function IconoInformacion() {
+  return (
+    <svg {...PROPS_SVG} width={20} height={20}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5.5M12 7.6h.01" />
+    </svg>
+  );
+}
+
+/** Billetera: pestaña Gastos de la actividad (CU34). */
+export function IconoBilletera() {
+  return (
+    <svg {...PROPS_SVG} width={20} height={20}>
+      <path d="M18.5 7.5v-2A1.5 1.5 0 0 0 17 4H5.5a2 2 0 0 0 0 4H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 20H5.5a2 2 0 0 1-2-2V6" />
+      <path d="M16.3 14h.01" />
+    </svg>
+  );
+}

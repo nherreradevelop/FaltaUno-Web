@@ -4,7 +4,10 @@ export interface FormularioGasto {
   concepto: string;
   monto: string;
   pagadorId: string;
+  /** CU23 RN8: "Todos los participantes"; con false se usan los elegidos. */
+  paraTodos: boolean;
   participantes: string[];
+  comprobanteId: string | null;
 }
 
 /** Formato local, sin convertir el texto monetario a punto flotante. */
@@ -16,25 +19,51 @@ export function leerMontoGasto(texto: string): number | null {
   return monto > 0 && monto <= 999_999_999_999 ? monto : null;
 }
 
-export function formularioDeGasto(gasto: Gasto | null): FormularioGasto {
-  return gasto
-    ? {
-        concepto: gasto.concepto,
-        monto: `${Math.trunc(gasto.montoCentesimos / 100)},${String(gasto.montoCentesimos % 100).padStart(2, '0')}`,
-        pagadorId: gasto.pagadorId,
-        participantes: gasto.partes.map((p) => p.personaId),
-      }
-    : { concepto: '', monto: '', pagadorId: '', participantes: [] };
+/** CU24 paso 3: los datos guardados, listos para corregir. */
+export function formularioDeGasto(gasto: Gasto): FormularioGasto {
+  return {
+    concepto: gasto.concepto,
+    monto: montoEditable(gasto.montoCentesimos),
+    pagadorId: gasto.pagadorId,
+    paraTodos: gasto.paraTodos,
+    participantes: gasto.partes.map((parte) => parte.personaId),
+    comprobanteId: gasto.comprobante?.id ?? null,
+  };
 }
 
-export function validarFormularioGasto(formulario: FormularioGasto): Record<string, string> {
+/** "1500" o "450,50", como lo escribiría el usuario. */
+export function montoEditable(centesimos: number): string {
+  const pesos = Math.trunc(centesimos / 100);
+  const resto = centesimos % 100;
+  return resto === 0 ? `${pesos}` : `${pesos},${String(resto).padStart(2, '0')}`;
+}
+
+/**
+ * Gasto nuevo con valores sugeridos, que el usuario puede cambiar antes de registrar:
+ * pagó quien lo está cargando y se reparte entre todos (CU23 RN8).
+ */
+export function formularioDeGastoNuevo(personas: PersonaGasto[], participacionActualId: string): FormularioGasto {
+  // La persona del usuario actual es su participación, no la de un invitado suyo
+  const yo = personas.find((persona) => persona.participacionId === participacionActualId && persona.invitadoId === null);
+  return {
+    concepto: '',
+    monto: '',
+    pagadorId: yo?.id ?? '',
+    paraTodos: true,
+    participantes: personas.map((persona) => persona.id),
+    comprobanteId: null,
+  };
+}
+
+export function validarFormularioGasto(formulario: FormularioGasto, comprobanteObligatorio: boolean): Record<string, string> {
   const errores: Record<string, string> = {};
   if (!formulario.concepto.trim() || formulario.concepto.trim().length > 150)
-    errores.concepto = 'Ingresá un concepto de hasta 150 caracteres.';
+    errores.concepto = 'Contá en qué se gastó, en hasta 150 caracteres.';
   if (leerMontoGasto(formulario.monto) === null)
     errores.montoCentesimos = 'Ingresá un monto mayor que cero, con hasta dos decimales.';
-  if (!formulario.pagadorId) errores.pagadorId = 'Indicá quién realizó el pago.';
-  if (!formulario.participantes.length) errores.participantes = 'Seleccioná al menos un participante.';
+  if (!formulario.pagadorId) errores.pagadorId = 'Indicá quién pagó.';
+  if (!formulario.paraTodos && !formulario.participantes.length) errores.participantes = 'Elegí al menos una persona.';
+  if (comprobanteObligatorio && !formulario.comprobanteId) errores.comprobanteId = 'Sumá el comprobante: esta actividad lo pide.'; // RN11
   return errores;
 }
 
@@ -43,7 +72,9 @@ export function datosDelFormulario(formulario: FormularioGasto): DatosGasto {
     concepto: formulario.concepto.trim(),
     montoCentesimos: leerMontoGasto(formulario.monto)!,
     pagadorId: formulario.pagadorId,
-    participantes: [...formulario.participantes],
+    paraTodos: formulario.paraTodos,
+    participantes: formulario.paraTodos ? [] : [...formulario.participantes],
+    comprobanteId: formulario.comprobanteId,
   };
 }
 

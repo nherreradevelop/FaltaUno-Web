@@ -190,6 +190,8 @@ export interface TarjetaPronostico {
   /** Solo sin IA: avisos objetivos con los datos crudos. */
   avisos: string[];
   interpretacion: string | null;
+  /** La hora de la actividad y las siguientes, haya o no un horario mejor. Una API anterior no lo manda. */
+  horas?: HoraDeTendencia[];
   mejorHorario: { texto: string; horas: HoraDeTendencia[] } | null;
   consejo: string | null;
 }
@@ -251,7 +253,7 @@ export interface PaginaDeParticipantes {
 export interface ActividadIniciada {
   id: string;
   nombre: string;
-  deporte: { id: number; nombre: string };
+  deporte: Deporte;
   estado: 'iniciada';
   fechaHoraInicio: string;
   fechaLimiteGastos: string;

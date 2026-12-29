@@ -350,6 +350,18 @@ export function CrearActividadPage() {
               </aside>
             </section>
             <section className="actividad-seccion">
+              <h2>Gastos</h2>
+              <label className="actividad-check">
+                <input
+                  type="checkbox"
+                  checked={formulario.comprobanteObligatorio}
+                  onChange={(e) => cambiar('comprobanteObligatorio', e.target.checked)}
+                />
+                Pedir comprobante en cada gasto y pago
+              </label>
+              <p>Si no lo marcás, el comprobante queda opcional.</p>
+            </section>
+            <section className="actividad-seccion">
               <h2>Participantes externos</h2>
               <p>
                 Vos también ocupás un lugar. Ocupados: {cantidad} de {formulario.cupoMaximo || '—'}.

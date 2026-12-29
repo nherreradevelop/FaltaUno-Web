@@ -143,3 +143,9 @@ export function textoLugaresParaInvitados(cuposLibres: number, cantidadInvitados
   }
   return `Vos también ocupás un lugar. Quedan ${restantes} lugares para invitados.`;
 }
+
+/** CU11 RN17: gastos que ya están cargados y se reparten entre todos. */
+export function textoDeParteEstimada(monto: string, cantidadInvitados: number): string {
+  const quienes = cantidadInvitados === 0 ? 'Te tocarían' : 'A vos y a tus invitados les tocarían';
+  return `Esta actividad ya tiene gastos entre todos. ${quienes} ${monto} si te unís ahora.`;
+}
