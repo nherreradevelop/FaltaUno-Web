@@ -133,6 +133,27 @@ export function IconoPersona() {
   );
 }
 
+/** Dos personas: pestaña Participantes del detalle (CU09). */
+export function IconoParticipantes() {
+  return (
+    <svg {...PROPS_SVG} width={20} height={20}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
+      <path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2.1.8 3.5 2.8 3.5 5.5" />
+    </svg>
+  );
+}
+
+/** Billetera: pestaña Gastos del detalle (CU23). */
+export function IconoBilletera() {
+  return (
+    <svg {...PROPS_SVG} width={20} height={20}>
+      <path d="M18.5 7.5v-2A1.5 1.5 0 0 0 17 4H5.5a2 2 0 0 0 0 4H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 20H5.5a2 2 0 0 1-2-2V6" />
+      <path d="M16.3 14h.01" />
+    </svg>
+  );
+}
+
 export function IconoAgregarAmigo() {
   return (
     <svg {...PROPS_SVG} width={20} height={20}>

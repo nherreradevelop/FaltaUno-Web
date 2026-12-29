@@ -8,7 +8,14 @@ import { BotonDeSilencio, useSilencioDeActividad, type SilencioDeActividad } fro
 import { FormularioUnirse, type ResultadoAlUnirse } from '../componentes/FormularioUnirse';
 import { GastosDeActividad } from '../componentes/GastosDeActividad';
 import { LimiteDeError } from '../componentes/LimiteDeError';
-import { IconoCompartir, IconoMasOpciones, IconoTilde } from '../componentes/Iconos';
+import {
+  IconoBilletera,
+  IconoCompartir,
+  IconoMasOpciones,
+  IconoMensaje,
+  IconoParticipantes,
+  IconoTilde,
+} from '../componentes/Iconos';
 import { IconoDeporte } from '../componentes/IconoDeporte';
 import { MapaDelRecorrido } from '../componentes/MapaDelRecorrido';
 import { TarjetaDePronostico } from '../componentes/TarjetaDePronostico';
@@ -608,6 +615,7 @@ function Pestanas({ actividad, participantes, valoraciones, pestanaActiva, alEle
             className="pestanas__pestana"
             onClick={() => alElegirPestana(pestana)}
           >
+            <IconoDePestana pestana={pestana} />
             {tituloDePestana({ pestana, etiqueta }, actividad)}
           </button>
         ))}
@@ -624,6 +632,18 @@ function Pestanas({ actividad, participantes, valoraciones, pestanaActiva, alEle
       </div>
     </section>
   );
+}
+
+/** Ícono decorativo de cada pestaña: el nombre va siempre debajo. */
+function IconoDePestana({ pestana }: { pestana: PestanaDeActividad }) {
+  switch (pestana) {
+    case 'participantes':
+      return <IconoParticipantes />;
+    case 'chat':
+      return <IconoMensaje />;
+    case 'gastos':
+      return <IconoBilletera />;
+  }
 }
 
 /** Participantes muestra cuántos lugares están ocupados (incluye invitados externos, que tienen fila propia). */

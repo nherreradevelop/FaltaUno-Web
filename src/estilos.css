@@ -1673,10 +1673,13 @@ h2 {
   border-bottom: 1px solid var(--color-borde);
   overflow-x: auto;
 }
-/* Las pestañas se reparten el ancho: entran las tres aun en la columna angosta */
+/* Las pestañas se reparten el ancho; el ícono va arriba del nombre para que entren las tres aun en la columna angosta */
 .pestanas__pestana {
   flex: 1 1 auto;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   padding: 10px 8px;
   border: none;
   border-bottom: 3px solid transparent;
